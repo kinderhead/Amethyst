@@ -14,6 +14,8 @@ namespace Amethyst
                 ImmutableSortedDictionary.CreateBuilder<MinecraftVersion, PackFormat>(
                     Comparer<MinecraftVersion>.Create((x, y) => y.CompareTo(x)));
 
+            builder.Add(new(26, 4, 1), new(129, 0));
+            builder.Add(new(26, 4, 0), new(129, 0));
             builder.Add(new(26, 3, 0), new(121, 0));
             builder.Add(new(26, 2, 0), new(107, 1));
             builder.Add(new(26, 1, 2), new(101, 1));

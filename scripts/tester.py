@@ -40,6 +40,8 @@ def format_from_version(version: str):
         packver = "107.1"
     elif version == "26.3":
         packver = "121.0"
+    elif version == "26.4.1":
+        packver = "129.0"
     else:
         raise Exception(f"Version {version} not supported yet")\
             

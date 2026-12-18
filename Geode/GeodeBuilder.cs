@@ -128,7 +128,7 @@ namespace Geode
 
         private void AddDataFiles()
         {
-            if (Options.Data is not null)
+            if (Options.Data is not null && Path.Exists(Options.Data))
             {
                 foreach (var i in Directory.EnumerateFiles(Options.Data, "*", SearchOption.AllDirectories))
                 {

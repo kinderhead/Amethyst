@@ -18,16 +18,14 @@ namespace Amethyst.PM
             if (Type == LinkType.Dynamic)
             {
                 return
-                [
-                    with(Name, new JObject
+                    new(Name, new JObject
                     {
                         ["type"] = "dynamic",
                         ["version"] = SerializeVersion()
-                    })
-                ];
+                    });
             }
 
-            return [with(Name, SerializeVersion())];
+            return new(Name, SerializeVersion());
         }
 
         protected abstract string SerializeVersion();
