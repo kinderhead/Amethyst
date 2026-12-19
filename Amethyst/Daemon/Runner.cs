@@ -47,7 +47,7 @@ namespace Amethyst.Daemon
                                 {
                                     if (Environment.ProcessPath is null)
                                     {
-                                        AnsiConsole.MarkupLine("[red]Error spawning server daemon process[/]");
+                                        AnsiConsole.MarkupLine("[red]Error spawning server daemon process. Could not locate process path[/]");
                                         return false;
                                     }
 

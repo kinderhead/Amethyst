@@ -240,6 +240,7 @@ void test_float_negate() {
 
 #test
 #[>=121.0]
+#[<121.9]
 void test_math_intrinsics() {
     start("math intrinsics");
 
@@ -260,6 +261,47 @@ void test_math_intrinsics() {
     x = 2f;
     assert_eq(sin(x), 0.9093276f);
     assert_eq(cos(x), -0.41608086f);
+    
+    x = 1.5f;
+    assert_eq(round(x), 2f); 
+    x = 1.49f;
+    assert_eq(round(x), 1f); 
+    
+    x = 2.75f;
+    assert_eq(floor(x), 2f);
+    assert_eq(floor(-x), -3f);
+    assert_eq(ceil(x), 3f);
+    assert_eq(ceil(-x), -2f);
+    
+    x = 100.5f;
+    assert_eq(trunc(x), 100f);
+    assert_eq(trunc(-x), -100f);
+
+    complete();
+}
+
+#test
+#[>=121.9]
+void test_math_intrinsics() {
+    start("math intrinsics");
+
+    float x = 2f;
+    assert_eq(pow(x, 3), 8f);
+    x = 1.5f;
+    assert_eq(pow(x, 2.5f), 2.755676f);
+
+    x = 64f;
+    assert_eq(sqrt(x), 8f);
+    x = 32f;
+    assert_eq(sqrt(x), 5.656854f);
+    
+    x = 1f;
+    assert_eq(sin(x), 0.8414514f);
+    assert_eq(cos(x), 0.54033285f);
+
+    x = 2f;
+    assert_eq(sin(x), 0.9092877f);
+    assert_eq(cos(x), -0.41616803f);
     
     x = 1.5f;
     assert_eq(round(x), 2f); 

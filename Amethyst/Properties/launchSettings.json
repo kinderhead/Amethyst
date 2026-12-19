@@ -22,7 +22,7 @@
         },
         "Random": {
             "commandName": "Project",
-            "commandLineArgs": "build -f /home/daniel/Documents/Amethyst/test/shard.json --run",
+            "commandLineArgs": "setup --eula",
             "workingDirectory": "$(ProjectDir)"
         }
     }
