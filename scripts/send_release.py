@@ -10,7 +10,7 @@ from time import sleep
 
 from tester import call
 
-if "skip_docs" in sys.argv:
+if "skip_docs" not in sys.argv:
     os.chdir("docs")
     call("bun run update")
     os.chdir("..")
@@ -19,7 +19,7 @@ if "skip_docs" in sys.argv:
     call("git push")
     print("Pushed update")
 
-if "skip_workflow" in sys.argv:
+if "skip_workflow" not in sys.argv:
     sleep(1)
     call("gh workflow run Release")
 
