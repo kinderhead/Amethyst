@@ -10,7 +10,7 @@ from time import sleep
 
 from tester import call
 
-if sys.argv[1] != "skip":
+if len(sys.argv) < 2 or sys.argv[1] != "skip":
     os.chdir("docs")
     call("bun run update")
     os.chdir("..")
@@ -19,18 +19,18 @@ if sys.argv[1] != "skip":
     call("git push")
     print("Pushed update")
 
-# sleep(1)
-# call("gh workflow run Release")
+sleep(1)
+call("gh workflow run Release")
 
-# # Just in case idk it doesn't matter
-# sleep(5)
+# Just in case idk it doesn't matter
+sleep(5)
 
-# print("Searching for releases...")
-# runId = str(json.loads(call('gh run list -L 1 -w "Release" --json databaseId'))[0]["databaseId"])
+print("Searching for releases...")
+runId = str(json.loads(call('gh run list -L 1 -w "Release" --json databaseId'))[0]["databaseId"])
 
-# print(f"Waiting for release {runId}...")
-# call(f"gh run watch {runId}")
-# call(f"gh run view {runId} --exit-status")
+print(f"Waiting for release {runId}...")
+call(f"gh run watch {runId}")
+call(f"gh run view {runId} --exit-status")
 
 changelog = ""
 with open("CHANGELOG.md", "r") as f:
