@@ -35,7 +35,7 @@
     "@types/node": "^26.6.12",
     "@types/xml2js": "^0.4.14",
     "shiki": "^4.0.2",
-    "typescript": "~7.0.2",
+    "typescript": "~7.1.2",
     "xml2js": "^0.6.2"
   },
   "browserslist": {
