@@ -66,14 +66,7 @@ namespace Amethyst.Cli.Shards
             Environment.CurrentDirectory = Path.GetDirectoryName(Path.GetFullPath(settings.ShardFile)) ??
                                            throw new FormatException($"Invalid path {settings.ShardFile}");
 
-            // If `project.Version` is used elsewhere in the future, then assign `settings.Version` to it
-            settings.Output = Path.Join(Environment.CurrentDirectory, "build",
-                $"{project.Name.Replace('/', '-').Replace(':', '-')}@{settings.Version ?? project.Version.ToString()}.zip");
-            settings.Inputs = [Path.Join(project.SourceDir, "**/*.ame")];
-            settings.Data = project.DataDir;
-            settings.Description = project.Description;
-
-            if (settings.PackFormat == new PackFormat(0, 0)) settings.PackFormat = project.PackFormat;
+            project.SetupSettings(settings);
 
             var newLink = new List<string>();
             var newInclude = new List<string>();
@@ -96,7 +89,7 @@ namespace Amethyst.Cli.Shards
             var compiler = new Compiler(settings);
 
             if (!compiler.CompileWithProgress()) return 1;
-            if (settings.Run) Runner.RunDatapack(new() { Datapacks = [settings.Output, .. settings.Include] }, compiler);
+            if (settings.Run) Runner.RunDatapack(new() { Datapacks = [settings.Output, .. settings.Include] }, compiler.FileHandler);
 
             return 0;
         }

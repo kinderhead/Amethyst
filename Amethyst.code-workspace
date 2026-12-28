@@ -29,5 +29,7 @@
             "path": "scripts"
         }
     ],
-    "settings": {}
+    "settings": {
+        "js/ts.tsdk.path": "AmethystLanguageServer/node_modules/typescript"
+    }
 }

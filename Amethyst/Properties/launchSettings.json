@@ -20,6 +20,11 @@
             "commandLineArgs": "compile tests/linking/lib.ame -o lib.zip",
             "workingDirectory": "$(ProjectDir)"
         },
+        "LSP": {
+            "commandName": "Project",
+            "commandLineArgs": "lsp --port 5007",
+            "workingDirectory": "$(ProjectDir)"
+        },
         "Random": {
             "commandName": "Project",
             "commandLineArgs": "setup --eula",

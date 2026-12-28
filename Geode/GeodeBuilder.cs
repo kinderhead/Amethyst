@@ -18,14 +18,18 @@ namespace Geode
         public static readonly string[] RuntimeStorageUsed = ["stack", "tmp"];
 
         public readonly ICompiler Compiler;
+
+        private readonly SortedDictionary<int, ScoreValue> constants = [];
         public readonly DP Datapack;
         public readonly IFileHandler FileHandler;
 
         public readonly List<FunctionContext> Functions = [];
+        private readonly List<MCFunction> functionsToRemove = [];
         public readonly Macroizer Macroizer;
 
         public readonly string Namespace;
         public readonly IOptions Options;
+        private readonly SortedSet<Score> registeredScores = [];
         public readonly IEntityTarget RuntimeEntity;
         public readonly NamespacedID RuntimeID;
 
@@ -33,10 +37,6 @@ namespace Geode
         public readonly List<Command> UserInitCommands = [];
 
         public readonly ThreadLocal<IUsingsHolder> UsingsHolder = new(() => null!);
-
-        private readonly SortedDictionary<int, ScoreValue> constants = [];
-        private readonly List<MCFunction> functionsToRemove = [];
-        private readonly SortedSet<Score> registeredScores = [];
 
         private bool failed;
 
@@ -59,7 +59,7 @@ namespace Geode
 
         public void AddFunctions(params IEnumerable<FunctionContext> funcs) => Functions.AddRange(funcs);
 
-        public bool Compile()
+        public bool Compile(bool skipEmit = false)
         {
             failed = false;
 
@@ -72,12 +72,15 @@ namespace Geode
             if (failed) return false;
             if (!RenderFunctions()) return false;
 
-            CleanFunctions();
-            SetupDefaultFunctions();
-            AddDataFiles();
+            if (!skipEmit)
+            {
+                CleanFunctions();
+                SetupDefaultFunctions();
+                AddDataFiles();
 
-            Datapack.Optimize();
-            Datapack.Build();
+                Datapack.Optimize();
+                Datapack.Build();
+            }
 
             return true;
         }

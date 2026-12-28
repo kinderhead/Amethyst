@@ -1,58 +1,67 @@
 {
-  "name": "amethyst-language",
-  "displayName": "Amethyst Language Support",
-  "description": "Syntax highlighting for the Amethyst programming language",
-  "version": "0.1.19",
-  "publisher": "kinderhead",
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/kinderhead/Amethyst"
-  },
-  "license": "MIT",
-  "engines": {
-    "vscode": "^1.100.0"
-  },
-  "categories": [
-    "Programming Languages"
-  ],
-  "icon": "logo.png",
-  "contributes": {
-    "languages": [
-      {
-        "id": "amethyst",
-        "aliases": [
-          "Amethyst",
-          "amethyst"
-        ],
-        "extensions": [
-          ".ame"
-        ],
-        "configuration": "./language-configuration.json",
-        "icon": {
-          "dark": "./logo.svg",
-          "light": "./logo.svg"
-        }
-      }
+    "name": "amethyst-language",
+    "displayName": "Amethyst Language Support",
+    "description": "Language server for the Amethyst programming language",
+    "version": "0.2.0",
+    "publisher": "kinderhead",
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/kinderhead/Amethyst"
+    },
+    "license": "MIT",
+    "engines": {
+        "vscode": "^1.100.0"
+    },
+    "categories": [
+        "Programming Languages"
     ],
-    "grammars": [
-      {
-        "language": "amethyst",
-        "scopeName": "source.ame",
-        "path": "./syntaxes/amethyst.tmLanguage.json"
-      }
-    ],
-    "jsonValidation": [
-      {
-        "fileMatch": "**/*shard.json",
-        "url": "./shard.schema.json"
-      }
-    ]
-  },
-  "devDependencies": {
-    "@vscode/vsce": "^4.1.1"
-  },
-  "scripts": {
-    "build": "npx vsce package",
-    "publish": "npx vsce publish"
-  }
+    "icon": "logo.png",
+    "main": "./out/extension",
+    "contributes": {
+        "languages": [
+            {
+                "id": "amethyst",
+                "aliases": [
+                    "Amethyst",
+                    "amethyst"
+                ],
+                "extensions": [
+                    ".ame"
+                ],
+                "configuration": "./language-configuration.json",
+                "icon": {
+                    "dark": "./logo.svg",
+                    "light": "./logo.svg"
+                }
+            }
+        ],
+        "grammars": [
+            {
+                "language": "amethyst",
+                "scopeName": "source.ame",
+                "path": "./syntaxes/amethyst.tmLanguage.json"
+            }
+        ],
+        "jsonValidation": [
+            {
+                "fileMatch": "**/*shard.json",
+                "url": "./shard.schema.json"
+            }
+        ]
+    },
+    "devDependencies": {
+        "@types/node": "^26.6.12",
+        "@types/vscode": "^1.150.0",
+        "@vscode/vsce": "^4.1.1",
+        "typescript": "^7.1.2"
+    },
+    "scripts": {
+        "vscode:prepublish": "npm run compile",
+        "compile": "tsc -b",
+        "build": "npx vsce package",
+        "publish": "npx vsce publish"
+    },
+    "dependencies": {
+        "vscode-languageclient": "^12.0.0"
+    }
 }

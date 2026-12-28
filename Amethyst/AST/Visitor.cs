@@ -121,7 +121,7 @@ namespace Amethyst.AST
         public override Node VisitStructDecl([NotNull] AmethystParser.StructDeclContext context)
         {
             if (!ShouldCompile(context.conditionalComp())) return new NullFunction();
-            
+
             var props = new Dictionary<string, AbstractTypeSpecifier>();
 
             foreach (var i in context.declaration())
@@ -240,7 +240,7 @@ namespace Amethyst.AST
                 var parser = new AmethystParser(tokens);
                 var visitor = new SubVisitor(this, loc.Start with { Column = loc.Start.Column + 2 + match.Index });
 
-                var error = new ParserErrorHandler(Filename, Compiler.GetFile(Filename), visitor);
+                var error = new ParserErrorHandler(Filename, Compiler.FileHandler.GetFile(Filename), visitor);
                 lexer.RemoveErrorListeners();
                 lexer.AddErrorListener(error);
                 parser.RemoveErrorListeners();

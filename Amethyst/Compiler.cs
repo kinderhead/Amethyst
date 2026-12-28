@@ -24,7 +24,7 @@ namespace Amethyst
 {
     public record struct CompilerFile(string Contents, bool Export);
 
-    public class Compiler : ICompiler, IFileHandler
+    public class Compiler : ICompiler
     {
         public const string SHARD_PROJECT = "shard.json";
 
@@ -36,11 +36,17 @@ namespace Amethyst
 
         private string? coreLibPath;
 
+        public AmethystFileHandler FileHandler;
+
         public Compiler(IAmethystOptions opts)
         {
             Options = opts;
             TypeHandler = new(this);
-            IR = new(Options, this, this, "amethyst");
+
+            GetCoreLib();
+            FileHandler = new(CoreLibPath);
+
+            IR = new(Options, this, FileHandler, "amethyst");
 
             GlobalInitFunc = GetGlobalInitFunc();
             RegisterGlobals();
@@ -48,7 +54,6 @@ namespace Amethyst
 
         public string CoreLibPath => coreLibPath ?? throw new("No core library has been loaded");
 
-        private Dictionary<string, CompilerFile> Files { get; } = [];
         public GeodeBuilder IR { get; }
         public List<GeodeError> Errors { get; } = [];
 
@@ -100,21 +105,6 @@ namespace Amethyst
             return true;
         }
 
-        public string GetFile(string path)
-        {
-            if (Files.TryGetValue(path, out var file)) return file.Contents;
-
-            var contents = File.ReadAllText(path);
-            Files[path] = new(contents, false);
-            return contents;
-        }
-
-        public string PathToMap(string path) =>
-            // Includes a slash probably
-            path.StartsWith(CoreLibPath) ? $"@std{path[CoreLibPath.Length..]}" : path;
-
-        public string MapToPath(string mappedPath) => mappedPath.StartsWith("@std") ? Path.Combine(CoreLibPath, mappedPath["@std".Length..]) : mappedPath;
-
         public bool CompileWithProgress()
         {
             var start = Stopwatch.GetTimestamp();
@@ -142,7 +132,7 @@ namespace Amethyst
 
             foreach (var i in Errors)
             {
-                i.Display(this);
+                i.Display(FileHandler);
             }
 
             if (success)
@@ -165,7 +155,7 @@ namespace Amethyst
             return success;
         }
 
-        private bool Compile(ProgressTask? task = null)
+        public bool Compile(ProgressTask? task = null, bool lspMode = false)
         {
             if (!SupportedVersions.Versions.ContainsValue(Options.PackFormat)) AnsiConsole.MarkupLineInterpolated($"[red]Pack format {Options.PackFormat} is not supported[/]");
 
@@ -175,20 +165,25 @@ namespace Amethyst
             }
             catch (FileNotFoundException e)
             {
-                AnsiConsole.MarkupLineInterpolated(e.FileName is not null
-                    ? (FormattableString)$"[red]Could not load file {e.FileName}[/]"
-                    : (FormattableString)$"[red]FileNotFoundException: {e.Message}[/]");
+                if (!lspMode)
+                {
+                    // Probably should report this somehow
+                    AnsiConsole.MarkupLineInterpolated(e.FileName is not null
+                        ? $"[red]Could not load file {e.FileName}[/]"
+                        : (FormattableString)$"[red]FileNotFoundException: {e.Message}[/]");
+                }
+
                 return false;
             }
 
-            task?.MaxValue = Files.Count;
+            task?.MaxValue = FileHandler.Files.Count;
             task?.Description = "[darkviolet]Parsing...[/]";
             task?.StartTask();
 
             // TODO: Remove this in favor of checking the size of Errors
             var errored = false;
 
-            foreach (var (k, v) in Files)
+            foreach (var (k, v) in FileHandler.Files)
             {
                 task?.Description = $"[darkviolet]Parsing {k}...[/]";
                 if (!ParseFile(k, v)) errored = true;
@@ -237,11 +232,17 @@ namespace Amethyst
             }
 
             if (IR.GetGlobal("amethyst:init") is not null) IR.Datapack.Tags.GetTag("minecraft:load", "function").Values.Add("amethyst:init");
-            GenerateSymbolTable();
+
+            if (!lspMode) GenerateSymbolTable();
 
             task?.Description = "[darkviolet]Generating commands...[/]";
 
-            if (errored || !IR.Compile()) return false;
+            // The LSP handles compiling
+            if (!lspMode)
+            {
+                if (errored || !IR.Compile())
+                    return false;
+            }
 
             return true;
         }
@@ -282,28 +283,25 @@ namespace Amethyst
 
             foreach (var i in inputs)
             {
-                LoadFile(i, true);
+                FileHandler.LoadFile(i, true);
             }
 
             foreach (var i in GetCoreLib())
             {
-                LoadFile(i, false);
+                FileHandler.LoadFile(i, false);
             }
 
             foreach (var i in Options.Include)
             {
-                if (new DatapackReader(i).ReadFileOrNull(".d.ame") is { } def) LoadFile($"{i}.d.ame", def, false);
+                if (new DatapackReader(i).ReadFileOrNull(".d.ame") is { } def) FileHandler.LoadFile($"{i}.d.ame", def, false);
             }
 
             foreach (var i in Options.Link)
             {
-                if (new DatapackReader(i).ReadFileOrNull(".d.ame") is { } def) LoadFile($"{i}.d.ame", def, true);
+                if (new DatapackReader(i).ReadFileOrNull(".d.ame") is { } def) FileHandler.LoadFile($"{i}.d.ame", def, true);
                 IR.Datapack.Merge(i);
             }
         }
-
-        public void LoadFile(string path, bool export) => LoadFile(path, File.ReadAllText(path), export);
-        public void LoadFile(string path, string file, bool export) => Files[path] = new(file, export);
 
         public bool ParseFile(string filename, CompilerFile file)
         {

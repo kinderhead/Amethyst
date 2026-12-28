@@ -7,7 +7,7 @@ namespace Geode.Errors
         public readonly string RawMessage = msg;
         public LocationRange Location;
 
-        public override string Message => $"{GetType().Name}: {char.ToLowerInvariant(RawMessage[0])}{RawMessage[1..]}";
+        public override string Message => RawMessage.Length > 0 ? $"{GetType().Name}: {char.ToLowerInvariant(RawMessage[0])}{RawMessage[1..]}" : GetType().Name;
 
         public GeodeError Bind(LocationRange loc)
         {

@@ -74,7 +74,7 @@ namespace Amethyst.Cli
             var compiler = new Compiler(settings);
 
             if (!compiler.CompileWithProgress()) return 1;
-            if (settings.Run) Runner.RunDatapack(new() { Datapacks = [settings.Output, .. settings.Include] }, compiler);
+            if (settings.Run) Runner.RunDatapack(new() { Datapacks = [settings.Output, .. settings.Include] }, compiler.FileHandler);
 
             return 0;
         }

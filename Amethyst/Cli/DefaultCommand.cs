@@ -1,6 +1,5 @@
 using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
-using System.Reflection;
 using Spectre.Console;
 using Spectre.Console.Cli;
 
@@ -20,8 +19,7 @@ namespace Amethyst.Cli
         {
             if (settings.Version)
             {
-                var version = Assembly.GetEntryAssembly()?.GetName().Version ?? new Version();
-                AnsiConsole.WriteLine($"Amethyst version {version.Major}.{version.Minor}.{version.Build}");
+                AnsiConsole.WriteLine($"Amethyst version {Utils.GetFormattedVersion()}");
                 return 0;
             }
 
