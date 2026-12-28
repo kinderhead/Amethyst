@@ -51,14 +51,13 @@
     },
     "devDependencies": {
         "@types/node": "^26.6.12",
-        "@types/vscode": "^1.150.0",
+        "@types/vscode": "^1.100.0",
         "@vscode/vsce": "^4.1.1",
         "typescript": "^7.1.2"
     },
     "scripts": {
-        "vscode:prepublish": "npm run compile",
         "compile": "tsc -b",
-        "build": "npx vsce package",
+        "build": "npm run compile && npx vsce package",
         "publish": "npx vsce publish"
     },
     "dependencies": {

@@ -8,7 +8,7 @@ namespace Amethyst.LSP
     {
         extension(LocationRange range)
         {
-            public DocumentRange ToLSP() => new(range.Start.ToLSP(), range.End.ToLSP());
+            public DocumentRange ToLSP() => new(range.Start.ToLSP(), range.End.ToLSP() with { Character = range.End.Column });
         }
 
         extension(Location loc)
