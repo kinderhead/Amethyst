@@ -365,7 +365,7 @@ namespace Datapack.Net.Function.Commands
                 {
                     if (Position != null) return $"facing {Position}";
 
-                    return $"facing {Target?.Get()} {(Eyes ? "eyes" : "feet")}";
+                    return $"facing entity {Target?.Get()} {(Eyes ? "eyes" : "feet")}";
                 }
             }
 
