@@ -11,15 +11,15 @@ namespace Amethyst.AST
 
         public virtual HoverResponse? OnHover() => null;
 
-        public Node? GetNodeAtLocation(Location loc) => GetNodeAtLocation<Node>(loc);
+        public Node? GetNodeAtLocation(Location loc, IEnumerable<Type>? exclusion = null) => GetNodeAtLocation<Node>(loc, exclusion);
 
-        public T? GetNodeAtLocation<T>(Location loc) where T : Node
+        public T? GetNodeAtLocation<T>(Location loc, IEnumerable<Type>? exclusion = null) where T : Node
         {
             if (!Visible || !Location.Contains(loc)) return null;
 
             foreach (var i in Children)
             {
-                if (i.GetNodeAtLocation(loc) is T node) return node;
+                if (i.GetNodeAtLocation<T>(loc, exclusion) is { } node) return node;
             }
 
             return this as T;

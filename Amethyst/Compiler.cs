@@ -403,9 +403,9 @@ namespace Amethyst
             Register(new Truncate());
             Register(new Pow());
 
-            IR.AddSymbol(new("builtin:null", LocationRange.None, new NullValue()));
-            IR.AddSymbol(new("amethyst:stack", LocationRange.None, new StorageValue(IR.RuntimeID, "stack", new ListType(PrimitiveType.Compound))));
-            IR.AddSymbol(new("amethyst:type_info", LocationRange.None, new StorageValue(IR.RuntimeID, "type_info", new SimpleMapType(PrimitiveType.Compound))));
+            IR.AddSymbol(new("builtin:null", LocationRange.None, new NullValue(), false));
+            IR.AddSymbol(new("amethyst:stack", LocationRange.None, new StorageValue(IR.RuntimeID, "stack", new ListType(PrimitiveType.Compound)), false));
+            IR.AddSymbol(new("amethyst:type_info", LocationRange.None, new StorageValue(IR.RuntimeID, "type_info", new SimpleMapType(PrimitiveType.Compound)), false));
 
             IR.Register(new Score("amethyst_id", "dummy"));
         }
@@ -414,7 +414,7 @@ namespace Amethyst
             new(new("amethyst", GeodeBuilder.INTERNAL_PATH + "/" + GeodeBuilder.UniqueString), FunctionType.VoidFunc,
                 LocationRange.None), ["amethyst:var"], LocationRange.None, true);
 
-        public void Register(Intrinsic func) => IR.Symbols[func.ID] = new(func.ID, LocationRange.None, func);
+        public void Register(Intrinsic func) => IR.Symbols[func.ID] = new(func.ID, LocationRange.None, func, false);
 
         public IEnumerable<string> GetCoreLib()
         {
@@ -437,9 +437,11 @@ namespace Amethyst
             return false;
         }
 
-        public Node? GetNodeAtLocation(Location loc)
+        public Node? GetNodeAtLocation(Location loc, IEnumerable<Type>? exclusion = null) => GetNodeAtLocation<Node>(loc, exclusion);
+
+        public T? GetNodeAtLocation<T>(Location loc, IEnumerable<Type>? exclusion = null) where T : Node
         {
-            if (Roots.TryGetValue(loc.File, out var root)) return root.GetNodeAtLocation(loc);
+            if (Roots.TryGetValue(loc.File, out var root)) return root.GetNodeAtLocation<T>(loc, exclusion);
             return null;
         }
 

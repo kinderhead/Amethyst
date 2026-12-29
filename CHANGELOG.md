@@ -6,4 +6,5 @@
 
 # Bug Fixes
 
-
+* Fixed issue where some functions conditionally-compiled out would still be exported as a random junk UUID function.
+* Fixed an issue with converting entity references to target selectors.

@@ -8,6 +8,7 @@ namespace Amethyst.AST.Statements
     public partial class BlockNode(LocationRange loc) : Statement(loc)
     {
         public readonly List<Statement> Statements = [];
+        private FunctionContext.Scope? lspCache;
 
         public override void Compile(FunctionContext ctx)
         {
@@ -22,6 +23,7 @@ namespace Amethyst.AST.Statements
             var success = true;
 
             ctx.PushScope();
+            lspCache = ctx.CurrentScope;
 
             foreach (var i in Statements)
             {
@@ -32,6 +34,12 @@ namespace Amethyst.AST.Statements
             ctx.PopScope();
 
             return success;
+        }
+
+        public IEnumerable<IGenericSymbol> GetLocals()
+        {
+            if (lspCache is null) return [];
+            return lspCache.GetAllLocals();
         }
     }
 }

@@ -106,12 +106,9 @@ namespace Amethyst.LSP
                     fileHandler.Prepare();
                     compiler.FileHandler = fileHandler;
 
-                    if (compiler.Compile(lspMode: true))
-                    {
-                        compiler.IR.Compile();
-                        Shards[i] = (compiler, fileHandler);
-                    }
-                    else if (!Shards.ContainsKey(i)) Shards[i] = (compiler, fileHandler);
+                    if (compiler.Compile(lspMode: true)) compiler.IR.Compile();
+
+                    Shards[i] = (compiler, fileHandler);
 
                     var errors = new Dictionary<string, List<Diagnostic>>();
 

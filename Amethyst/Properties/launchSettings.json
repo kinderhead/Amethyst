@@ -27,7 +27,7 @@
         },
         "Random": {
             "commandName": "Project",
-            "commandLineArgs": "setup --eula",
+            "commandLineArgs": "build -f /home/daniel/Documents/Amethyst/libminecraft/shard.json -p 121.0 -v 26.3",
             "workingDirectory": "$(ProjectDir)"
         }
     }

@@ -29,7 +29,7 @@ namespace Amethyst.AST.Expressions
 
                 if (self.Type.HasProperty(Name) is not null) return GetImplicitProperty(ctx, selfRef, expected);
 
-                if (ctx.GetMethodOrNull(selfRef, Name) is { } method)
+                if (ctx.GetMethodOrNull(selfRef.Type, Name) is { } method)
                 {
                     implicitThis = selfRef;
                     return method;

@@ -92,10 +92,11 @@ namespace Geode.IR
         ];
 
         public IEnumerable<Variable> AllVariables => AllLocals.OfType<Variable>();
+        public Scope? CurrentScope => activeScopes.Count == 0 ? null : activeScopes.Peek();
 
         public void PushScope()
         {
-            var scope = new Scope();
+            var scope = new Scope(this);
             totalScopes.Add(scope);
             activeScopes.Push(scope);
         }
@@ -159,7 +160,7 @@ namespace Geode.IR
         {
             if (activeScopes.Peek().Locals.TryGetValue(name, out var orig)) throw new RedefinedSymbolError(name, orig.Location);
 
-            var sym = new LocalSymbol(name, val, loc);
+            var sym = new LocalSymbol(name, val, loc, false);
             activeScopes.Peek().Locals[name] = sym;
             return sym;
         }
@@ -584,11 +585,19 @@ namespace Geode.IR
         public StackValue GetFunctionReturnValue() => GetFunctionReturnValue(Decl.FuncType.ReturnType, UsesStack ? -2 : -1);
         public StackValue GetFunctionReturnValue(TypeSpecifier type, int depth = -2) => new(depth, Compiler.IR.RuntimeID, "ret", type);
 
-        private class Scope
+        public class Scope(FunctionContext ctx)
         {
+            public readonly FunctionContext Ctx = ctx;
             public readonly Dictionary<string, LocalSymbol> Locals = [];
+            public readonly Scope? PreviousScope = ctx.CurrentScope;
+
+            public IEnumerable<IGenericSymbol> GetAllLocals()
+            {
+                if (PreviousScope is not null) return [.. Locals.Values, ..PreviousScope.GetAllLocals()];
+                return Locals.Values;
+            }
         }
     }
 
-    public record LocalSymbol([UsedImplicitly] string Name, IValue Value, LocationRange Location) : IGenericSymbol;
+    public record LocalSymbol([UsedImplicitly] string Name, IValue Value, LocationRange Location, bool Hidden) : IGenericSymbol;
 }

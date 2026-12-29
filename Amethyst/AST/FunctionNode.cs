@@ -61,9 +61,9 @@ namespace Amethyst.AST
                 : new RawFunctionValue(type.Parameters.Length == 0 ? ID : realID, type, Location);
 
             if (ctx.IR.GetGlobal(ID) is OverloadedFunctionValue overload) overload.Add(func);
-            else ctx.IR.AddSymbol(new(ID, Location, new OverloadedFunctionValue(ID).Add(func)));
+            else ctx.IR.AddSymbol(new(ID, Location, new OverloadedFunctionValue(ID).Add(func), false));
 
-            ctx.IR.AddSymbol(new(realID, Location, func));
+            ctx.IR.AddSymbol(new(realID, Location, func, true));
             ID = realID;
 
             root.Functions.Add(this);

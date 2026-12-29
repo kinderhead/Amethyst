@@ -209,7 +209,7 @@ namespace Geode
         public StorageValue AddGlobal(NamespacedID id, TypeSpecifier type, LocationRange loc, string context = "globals")
         {
             var val = new StorageValue(new NamespacedID(id.Namespace, context), id.Path.Replace('/', '.'), type);
-            AddSymbol(new(id, loc, val));
+            AddSymbol(new(id, loc, val, false));
             return val;
         }
 

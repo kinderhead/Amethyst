@@ -428,7 +428,7 @@ namespace Amethyst.AST
                 {
                     AmethystParser.ExpressionListContext call => new CallExpression(Loc(call), node, Visit(call)),
                     AmethystParser.IndexExpressionContext ind => new IndexExpression(Loc(ind), node, Visit(ind.expression())),
-                    AmethystParser.PropertyExpressionContext prop => new PropertyExpression(Loc(prop), node, prop.RawIdentifier().GetText()),
+                    AmethystParser.PropertyExpressionContext prop => new PropertyExpression(Loc(prop), node, prop.RawIdentifier()?.GetText() ?? ""),
                     _ => throw new NotImplementedException()
                 };
             }
