@@ -3,7 +3,7 @@ using Geode.IR;
 
 namespace Amethyst.AST.Expressions
 {
-    public class NewExpression(LocationRange loc, AbstractTypeSpecifier type, List<Expression> args) : Expression(loc)
+    public partial class NewExpression(LocationRange loc, AbstractTypeSpecifier type, List<Expression> args) : Expression(loc)
     {
         public readonly List<Expression> Arguments = args;
         public readonly AbstractTypeSpecifier Type = type;

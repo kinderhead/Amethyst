@@ -7,7 +7,7 @@ using Geode.Values;
 
 namespace Amethyst.AST.Expressions
 {
-    public class RangeExpression(LocationRange loc, Expression? min, Expression? max) : Expression(loc)
+    public partial class RangeExpression(LocationRange loc, Expression? min, Expression? max) : Expression(loc)
     {
         public readonly Expression? Max = max;
         public readonly Expression? Min = min;

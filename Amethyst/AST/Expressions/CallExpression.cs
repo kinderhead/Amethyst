@@ -17,7 +17,7 @@ namespace Amethyst.AST.Expressions
         public Expression? GetThis(FunctionContext ctx);
     }
 
-    public class CallExpression(LocationRange loc, Expression func, List<Expression> args) : Expression(loc)
+    public partial class CallExpression(LocationRange loc, Expression func, List<Expression> args) : Expression(loc)
     {
         public readonly List<Expression> Args = args;
         public readonly Expression Function = func;

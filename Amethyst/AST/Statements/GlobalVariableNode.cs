@@ -5,7 +5,7 @@ using Geode.IR.Instructions;
 
 namespace Amethyst.AST.Statements
 {
-    public class GlobalVariableNode(LocationRange loc, AbstractTypeSpecifier type, NamespacedID name, Expression? expr) : Node(loc), IRootChild
+    public partial class GlobalVariableNode(LocationRange loc, AbstractTypeSpecifier type, NamespacedID name, Expression? expr) : Node(loc), IRootChild
     {
         public readonly Expression? Expression = expr;
         public readonly NamespacedID Name = name;

@@ -47,6 +47,8 @@ namespace Amethyst.LSP
 
             LS = LanguageServer.From(input, output);
             LS.AddHandler(new TextDocumentHandler(this));
+            LS.AddHandler(new CompletionHandler(this));
+            LS.AddHandler(new HoverHandler(this));
 
             LS.OnInitialize((initParams, info) =>
             {
@@ -155,6 +157,9 @@ namespace Amethyst.LSP
                     Type = MessageType.Error,
                     Message = $"Unhandled exception: {e.Message}"
                 });
+
+                Console.Error.WriteLine(e.Message);
+                Console.Error.WriteLine(e.StackTrace);
             }
         }
     }

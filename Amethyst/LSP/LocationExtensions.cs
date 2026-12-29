@@ -15,5 +15,10 @@ namespace Amethyst.LSP
         {
             public Position ToLSP() => new(loc.Line - 1, loc.Column - 1);
         }
+
+        extension(Position pos)
+        {
+            public Location ToGeode(string file = "") => new(file, pos.Line + 1, pos.Character + 1);
+        }
     }
 }

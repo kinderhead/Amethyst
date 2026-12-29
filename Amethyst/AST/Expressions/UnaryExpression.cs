@@ -19,7 +19,7 @@ namespace Amethyst.AST.Expressions
         Dereference
     }
 
-    public class UnaryExpression(LocationRange loc, UnaryOperation op, Expression val) : Expression(loc)
+    public partial class UnaryExpression(LocationRange loc, UnaryOperation op, Expression val) : Expression(loc)
     {
         public readonly UnaryOperation Op = op;
         public readonly Expression Value = val;

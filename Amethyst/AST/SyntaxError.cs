@@ -14,7 +14,7 @@ namespace Amethyst.AST
 
             if (last) msg.Final();
 
-            msg.AddContent($"Syntax error: [turquoise2]{Message.EscapeMarkup()}[/]");
+            msg.AddContent($"SyntaxError: [turquoise2]{RawMessage.EscapeMarkup()}[/]");
             return msg;
         }
     }

@@ -21,7 +21,7 @@ namespace Amethyst.AST
         Entity
     }
 
-    public class StructNode(
+    public partial class StructNode(
         ContainerType type,
         LocationRange loc,
         NamespacedID id,
@@ -32,15 +32,15 @@ namespace Amethyst.AST
     {
         public static readonly ReadOnlySet<string> ReservedProperties = [StructType.TYPE_ID_PROPERTY];
         public readonly AbstractTypeSpecifier? BaseClass = baseClass;
+        private readonly Dictionary<string, RawFunctionValue> constructors = [];
         public readonly bool Declared = declared;
         public readonly NamespacedID ID = id;
-        public readonly List<MethodNode> Methods = methods;
-        public readonly Dictionary<string, AbstractTypeSpecifier> Properties = props;
-        public readonly ContainerType Type = type;
-        private readonly Dictionary<string, RawFunctionValue> constructors = [];
 
         private readonly Dictionary<string, RawFunctionValue> methods = [];
+        public readonly List<MethodNode> Methods = methods;
+        public readonly Dictionary<string, AbstractTypeSpecifier> Properties = props;
         private readonly Dictionary<string, TypeSpecifier> props = [];
+        public readonly ContainerType Type = type;
         private StructType? selfType;
 
         public NamespacedID? Provides => ID;
@@ -195,9 +195,13 @@ namespace Amethyst.AST
 
             body.Add(new GCMarkStatement(Location));
 
-            methods["@mark"] = new FunctionNode(Location, [], FunctionModifiers.Virtual, new SimpleAbstractTypeSpecifier(Location, "builtin:void"),
-                id, [new(ParameterModifiers.Macro, new SimpleAbstractTypeSpecifier(Location, ID.ToString()), "this")],
-                body).ProcessAndGetFunc(ctx, root);
+            var func = new FunctionNode(Location, [], FunctionModifiers.Virtual, new SimpleAbstractTypeSpecifier(Location, "builtin:void"),
+                id, [new(ParameterModifiers.Macro, new SimpleAbstractTypeSpecifier(Location, ID.ToString()), "this", Location)], body)
+            {
+                Visible = false
+            };
+
+            methods["@mark"] = func.ProcessAndGetFunc(ctx, root);
         }
     }
 }

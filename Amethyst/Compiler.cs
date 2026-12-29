@@ -190,7 +190,7 @@ namespace Amethyst
                 task?.Increment(1);
             }
 
-            if (errored) return false;
+            // if (errored) return false;
 
             task?.Value = 0;
             task?.MaxValue = Roots.Count;
@@ -203,7 +203,7 @@ namespace Amethyst
                 task?.Increment(1);
             }
 
-            if (errored) return false;
+            // if (errored) return false;
 
             task?.Description = "[darkviolet]Building symbols...[/]";
             if (!TypeHandler.GenerateSymbols()) errored = true;
@@ -244,7 +244,7 @@ namespace Amethyst
                     return false;
             }
 
-            return true;
+            return !errored;
         }
 
         public void LoadFiles()
@@ -317,20 +317,13 @@ namespace Amethyst
             parser.RemoveErrorListeners();
             parser.AddErrorListener(error);
 
-            try
-            {
-                var root = parser.root();
-                if (error.Errored) return false;
-                Roots[filename] = (RootNode)visitor.Visit(root);
+            var root = parser.root();
+            // if (error.Errored) return false;
+            Roots[filename] = (RootNode)visitor.Visit(root);
 
-                foreach (var i in Roots[filename].Children)
-                {
-                    i.Export = file.Export;
-                }
-            }
-            catch
+            foreach (var i in Roots[filename].RootChildren)
             {
-                if (!error.Errored) throw;
+                i.Export = file.Export;
             }
 
             return !error.Errored;
@@ -358,7 +351,7 @@ namespace Amethyst
         {
             var syms = new StringBuilder();
 
-            foreach (var i in Roots.SelectMany(i => i.Value.Children))
+            foreach (var i in Roots.SelectMany(i => i.Value.RootChildren))
             {
                 if (i.Export) WrapError(i.Location, () => i.GenDeclaration(syms, this));
             }
@@ -442,6 +435,12 @@ namespace Amethyst
             }
 
             return false;
+        }
+
+        public Node? GetNodeAtLocation(Location loc)
+        {
+            if (Roots.TryGetValue(loc.File, out var root)) return root.GetNodeAtLocation(loc);
+            return null;
         }
 
         public static IEnumerable<string> GetAllAmethystFilesFromDirectory(string dir) => Glob.Files(dir, "**/*.ame").Select(i => Path.Join(dir, i));

@@ -12,7 +12,7 @@ namespace Amethyst.AST.Expressions
         Or
     }
 
-    public class LogicalExpression(LocationRange loc, Expression left, LogicalOperation op, Expression right) : Expression(loc)
+    public partial class LogicalExpression(LocationRange loc, Expression left, LogicalOperation op, Expression right) : Expression(loc)
     {
         public readonly Expression Left = left;
         public readonly LogicalOperation Op = op;
@@ -20,7 +20,7 @@ namespace Amethyst.AST.Expressions
 
         protected override ValueRef ExecuteImpl(FunctionContext ctx, TypeSpecifier? expected)
         {
-            var ret = ctx.RegisterLocal(GeodeBuilder.UniqueString, PrimitiveType.Bool, Location);
+            var ret = ctx.RegisterLocal(GeodeBuilder.UniqueString, PrimitiveType.Bool, Location).Variable;
 
             // TODO: Optimize for if statements after all that optimization has been implemented
             if (Op == LogicalOperation.Or)

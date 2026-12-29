@@ -27,6 +27,18 @@ namespace Amethyst.AST
         private string currentNamespace = "minecraft";
         private NamespacedID currentStructID = "builtin:void";
 
+        public override Node Visit(IParseTree tree)
+        {
+            try
+            {
+                return base.Visit(tree);
+            }
+            catch
+            {
+                return new VoidStatement();
+            }
+        }
+
         public override Node VisitRoot([NotNull] AmethystParser.RootContext context)
         {
             var root = new RootNode(Loc(context), Compiler);
@@ -41,14 +53,14 @@ namespace Amethyst.AST
                         currentNamespace = Visit(ns.id());
                         break;
                     case AmethystParser.FunctionContext func:
-                        root.Children.Add((FunctionNode)Visit(func));
+                        root.RootChildren.Add((FunctionNode)Visit(func));
                         break;
                     case AmethystParser.InitAssignmentStatementContext init:
-                        root.Children.Add(new GlobalVariableNode(Loc(init), Visit(init.type()), IdentifierToID(Visit(init.id())),
+                        root.RootChildren.Add(new GlobalVariableNode(Loc(init), Visit(init.type()), IdentifierToID(Visit(init.id())),
                             init.expression() is null ? null : Visit(init.expression())));
                         break;
                     case AmethystParser.StructDeclContext type:
-                        root.Children.Add((IRootChild)Visit(type));
+                        root.RootChildren.Add((IRootChild)Visit(type));
                         break;
                     case AmethystParser.UsingStatementContext usings:
                     {
@@ -181,7 +193,12 @@ namespace Amethyst.AST
             if (context.Const().Length > 0) flags |= StorageModifiers.Const;
             if (context.Static().Length > 0) flags |= StorageModifiers.Static;
 
-            return new InitAssignmentNode(Loc(context), flags, Visit(context.type()), Visit(context.id()), context.expression() is null ? null : Visit(context.expression()));
+            return new InitAssignmentNode(
+                Loc(context),
+                flags,
+                Visit(context.type()),
+                new(Loc(context.id()), Visit(context.id())),
+                context.expression() is null ? null : Visit(context.expression()));
         }
 
         public override Node VisitExpressionStatement([NotNull] AmethystParser.ExpressionStatementContext context) =>
@@ -228,7 +245,11 @@ namespace Amethyst.AST
             {
                 if (i.Groups["other"].Success)
                 {
-                    frags.Add(new LiteralExpression(loc, new NBTRawString(i.Groups["other"].Value)));
+                    var val = i.Groups["other"].Value;
+                    frags.Add(new LiteralExpression(new(
+                            loc.Start with { Column = loc.Start.Column + i.Groups["other"].Index },
+                            loc.End with { Column = loc.Start.Column + i.Groups["other"].Index + i.Groups["other"].Length }),
+                        new NBTRawString(val)));
                     continue;
                 }
 
@@ -494,7 +515,7 @@ namespace Amethyst.AST
 
         public List<AbstractParameter> Visit(AmethystParser.ParamListContext context) =>
         [
-            .. context.paramPair().Select(i => new AbstractParameter(Visit(i.paramModifier()), Visit(i.type()), Visit(i.id())))
+            .. context.paramPair().Select(i => new AbstractParameter(Visit(i.paramModifier()), Visit(i.type()), Visit(i.id()), Loc(i)))
         ];
 
         public List<(ParameterModifiers, AbstractTypeSpecifier)> Visit(AmethystParser.AbstractParamListContext context) =>

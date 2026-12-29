@@ -23,6 +23,15 @@ namespace Geode
             Start with { File = handler.PathToMap(Start.File) },
             End with { File = handler.PathToMap(End.File) });
 
+        public bool Contains(Location loc)
+        {
+            if (Start.File != loc.File) return false;
+            if (Start.Line > loc.Line || End.Line < loc.Line) return false;
+            if (Start.Line == loc.Line && Start.Column > loc.Column) return false;
+            if (End.Line == loc.Line && End.Column < loc.Column) return false;
+            return true;
+        }
+
         public static LocationRange? From(string loc, IFileHandler? handler = null)
         {
             var match = FromStringPattern().Match(loc);

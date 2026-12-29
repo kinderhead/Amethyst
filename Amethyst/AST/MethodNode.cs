@@ -8,7 +8,7 @@ using Geode.Types;
 
 namespace Amethyst.AST
 {
-    public class MethodNode(
+    public partial class MethodNode(
         LocationRange loc,
         List<NamespacedID> tags,
         FunctionModifiers modifiers,
@@ -26,7 +26,7 @@ namespace Amethyst.AST
 
             if (ctx.TypeHandler[SelfID].Type is StructType) selfType = new AbstractReferenceTypeSpecifier(Location, selfType);
 
-            Parameters.Insert(0, new(ParameterModifiers.Macro, selfType, "this"));
+            Parameters.Insert(0, new(ParameterModifiers.Macro, selfType, "this", LocationRange.None));
             base.Process(ctx, root);
         }
 
@@ -40,7 +40,7 @@ namespace Amethyst.AST
         protected override NamespacedID Mangle(TypeArray args) => base.Mangle(new(args.Types.Skip(1)));
     }
 
-    public class ConstructorNode(
+    public partial class ConstructorNode(
         LocationRange loc,
         List<NamespacedID> tags,
         FunctionModifiers modifiers,
@@ -56,12 +56,18 @@ namespace Amethyst.AST
             var self = new SimpleAbstractTypeSpecifier(Location, SelfID.ToString());
             var isClass = IsClass(ctx);
 
-            if (isClass) Parameters.Insert(0, new(ParameterModifiers.Macro, self, "this"));
+            if (isClass) Parameters.Insert(0, new(ParameterModifiers.Macro, self, "this", LocationRange.None));
 
             var constructor = new FunctionNode(Location, Tags, Modifiers, isClass ? new(Location, "builtin:void") : self, ID, Parameters, Body);
             constructor.Body?.Prepend(new ConstructorInitStatement(Location, self, BaseCall));
 
-            if (!isClass) constructor.Body?.Add(new ReturnStatement(Location, new VariableExpression(Location, "this")));
+            if (!isClass)
+            {
+                constructor.Body?.Add(new ReturnStatement(Location, new VariableExpression(Location, "this"))
+                {
+                    Visible = false
+                });
+            }
 
             constructor.Process(ctx, root);
             ID = constructor.ID;

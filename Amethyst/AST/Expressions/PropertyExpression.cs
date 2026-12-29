@@ -6,7 +6,7 @@ using Geode.Types;
 
 namespace Amethyst.AST.Expressions
 {
-    public class PropertyExpression(LocationRange loc, Expression expression, string prop) : Expression(loc), IMethodHolder
+    public partial class PropertyExpression(LocationRange loc, Expression expression, string prop) : Expression(loc), IMethodHolder
     {
         public readonly Expression Expression = expression;
         public readonly string Property = prop;

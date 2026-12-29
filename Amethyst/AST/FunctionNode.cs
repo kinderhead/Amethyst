@@ -2,7 +2,9 @@
 using Amethyst.AST.Statements;
 using Amethyst.Errors;
 using Amethyst.IR;
+using Amethyst.LSP;
 using Datapack.Net.Utils;
+using EmmyLua.LanguageServer.Framework.Protocol.Message.Hover;
 using Geode;
 using Geode.IR;
 using Geode.Types;
@@ -10,7 +12,7 @@ using Geode.Values;
 
 namespace Amethyst.AST
 {
-    public class FunctionNode(
+    public partial class FunctionNode(
         LocationRange loc,
         List<NamespacedID> tags,
         FunctionModifiers modifiers,
@@ -92,7 +94,13 @@ namespace Amethyst.AST
 
             if (Body.Statements.Count == 0 || Body.Statements.Last() is not ReturnStatement)
             {
-                if (type.ReturnType is VoidType) Body.Add(new ReturnStatement(Location, null));
+                if (type.ReturnType is VoidType)
+                {
+                    Body.Add(new ReturnStatement(Location, null)
+                    {
+                        Visible = false
+                    });
+                }
                 else
                 {
                     compiler.Errors.Add(new MissingReturnError().Bind(Location));
@@ -110,5 +118,21 @@ namespace Amethyst.AST
         protected virtual NamespacedID Mangle(TypeArray args) => args.Mangle(ID);
     }
 
-    public readonly record struct AbstractParameter(ParameterModifiers Modifiers, AbstractTypeSpecifier Type, string Name);
+    public partial class AbstractParameter(ParameterModifiers modifiers, AbstractTypeSpecifier type, string name, LocationRange loc) : Node(loc)
+    {
+        public readonly ParameterModifiers Modifiers = modifiers;
+        public readonly string Name = name;
+        public readonly AbstractTypeSpecifier Type = type;
+
+        public override HoverResponse? OnHover()
+        {
+            if (Type.LSPCache is null) return null;
+
+            var sb = new StringBuilder();
+            if (Modifiers == ParameterModifiers.Macro) sb.Append("macro ");
+            sb.Append($"{Type.LSPCache} {Name}");
+
+            return LSPUtils.GenericHover(sb.ToString());
+        }
+    }
 }

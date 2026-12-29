@@ -221,10 +221,10 @@ namespace Geode
             return (ctx, func);
         }
 
-        public IValue? GetGlobal(NamespacedID id) => Symbols.TryGetValue(id, out var sym) ? sym.Value : null;
-
-        public IValue? GetGlobalWalk(string baseNamespace, string name) =>
-            NamespaceWalk(baseNamespace, name, Symbols)?.Value;
+        public IValue? GetGlobal(NamespacedID id) => GetGlobalSymbol(id)?.Value;
+        public GlobalSymbol? GetGlobalSymbol(NamespacedID id) => Symbols.GetValueOrDefault(id);
+        public GlobalSymbol? GetGlobalSymbolWalk(string baseNamespace, string name) => NamespaceWalk(baseNamespace, name, Symbols);
+        public IValue? GetGlobalWalk(string baseNamespace, string name) => NamespaceWalk(baseNamespace, name, Symbols)?.Value;
 
         public IValue? GetConstructorOrNull(TypeSpecifier type)
         {

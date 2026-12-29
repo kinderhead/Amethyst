@@ -31,7 +31,7 @@ namespace Datapack.Net.Tests
                 return b;
             }
 
-            a = ctx.RegisterLocal("a", PrimitiveType.Int, LocationRange.None);
+            a = ctx.RegisterLocal("a", PrimitiveType.Int, LocationRange.None).Variable;
 
             b1 = ctx.Start;
             b1.Add(new StoreInsn(a, new(new LiteralValue(1))));

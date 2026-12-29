@@ -7,11 +7,11 @@ using Geode.IR;
 
 namespace Amethyst.AST
 {
-    public class RootNode(LocationRange loc, Compiler ctx) : Node(loc), IUsingsHolder
+    public partial class RootNode(LocationRange loc, Compiler ctx) : Node(loc), IUsingsHolder
     {
-        public readonly List<IRootChild> Children = [];
         public readonly Compiler Ctx = ctx;
         public readonly List<FunctionNode> Functions = [];
+        public readonly List<IRootChild> RootChildren = [];
 
         public List<string> Usings { get; } = ["minecraft:", "builtin:"];
 
@@ -20,7 +20,7 @@ namespace Amethyst.AST
             var success = true;
             Ctx.IR.UsingsHolder.Value = this;
 
-            foreach (var i in Children)
+            foreach (var i in RootChildren)
             {
                 if (!Ctx.WrapError(i.Location, () => Ctx.TypeHandler.RegisterSoftType(i))) success = false;
             }
@@ -33,7 +33,7 @@ namespace Amethyst.AST
             var success = true;
             Ctx.IR.UsingsHolder.Value = this;
 
-            foreach (var i in Children)
+            foreach (var i in RootChildren)
             {
                 if (!Ctx.WrapError(i.Location, [DebuggerNonUserCode]() => { i.Process(Ctx, this); })) success = false;
             }

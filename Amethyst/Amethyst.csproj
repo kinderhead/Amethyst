@@ -58,6 +58,10 @@
     </ItemGroup>
 
     <ItemGroup>
+        <ProjectReference Include="..\Datapack.Net.SourceGenerator\Datapack.Net.SourceGenerator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false"/>
+    </ItemGroup>
+
+    <ItemGroup>
         <None Update="examples\**">
             <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
         </None>

@@ -106,7 +106,7 @@ namespace Amethyst.IR
             var graph = new TypeGraph();
             foreach (var root in Compiler.Roots.Values)
             {
-                foreach (var i in root.Children.Where(i => i.Provides is not null))
+                foreach (var i in root.RootChildren.Where(i => i.Provides is not null))
                 {
                     graph.Add(i, root);
                 }
@@ -133,7 +133,7 @@ namespace Amethyst.IR
             // Process functions and other things that don't provide types
             foreach (var root in Compiler.Roots.Values)
             {
-                foreach (var i in root.Children)
+                foreach (var i in root.RootChildren)
                 {
                     if (!Compiler.WrapError(i.Location, () =>
                         {

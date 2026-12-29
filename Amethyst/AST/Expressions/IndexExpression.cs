@@ -8,7 +8,7 @@ using Geode.Types;
 
 namespace Amethyst.AST.Expressions
 {
-    public class IndexExpression(LocationRange loc, Expression val, Expression index) : Expression(loc)
+    public partial class IndexExpression(LocationRange loc, Expression val, Expression index) : Expression(loc)
     {
         public readonly Expression Index = index;
         public readonly Expression Value = val;
