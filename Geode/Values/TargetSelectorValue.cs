@@ -98,7 +98,7 @@ namespace Geode.Values
                 {
                     case "sort" when v is not MacroValue and IConstantValue
                     {
-                        Value: NBTString { Value: not "nearest" and not "furthest" and not "random" and not "arbituary" } str3
+                        Value: NBTString { Value: not "nearest" and not "furthest" and not "random" and not "arbitrary" } str3
                     }:
                         throw new TargetSelectorInvalidSortError(str3.Value);
                     case "gamemode" when v is not MacroValue and IConstantValue
