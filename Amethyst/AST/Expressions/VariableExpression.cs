@@ -56,5 +56,6 @@ namespace Amethyst.AST.Expressions
             ctx.GetVariableOrNull(Name) is not null ? base.ReferenceHandler(val, type, ctx) : val;
 
         public override HoverResponse? OnHover() => lspCache?.GetHover();
+        public override LocationRange? OnGoto() => lspCache?.Location;
     }
 }

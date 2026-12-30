@@ -11,6 +11,8 @@ namespace Amethyst.AST.Statements
         public readonly NamespacedID Name = name;
         public readonly AbstractTypeSpecifier Type = type;
 
+        public IGenericSymbol? Symbol { get; private set; }
+
         public NamespacedID? Provides => null;
         public bool Export { get; set; } = true;
 
@@ -19,6 +21,7 @@ namespace Amethyst.AST.Statements
         public void Process(Compiler ctx, RootNode root)
         {
             var val = ctx.IR.AddGlobal(Name, ComputeType(ctx), Location);
+            Symbol = ctx.IR.GetGlobalSymbol(Name);
             if (Expression is not null) ctx.GlobalInitFunc.Add(new StoreInsn(val, Expression.Execute(ctx.GlobalInitFunc, val.Type)));
         }
 

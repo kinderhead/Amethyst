@@ -10,6 +10,7 @@ namespace Amethyst.AST
         public LocationRange Location { get; } = loc;
 
         public virtual HoverResponse? OnHover() => null;
+        public virtual LocationRange? OnGoto() => null;
 
         public Node? GetNodeAtLocation(Location loc, IEnumerable<Type>? exclusion = null) => GetNodeAtLocation<Node>(loc, exclusion);
 

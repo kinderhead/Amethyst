@@ -445,6 +445,8 @@ namespace Amethyst
             return null;
         }
 
+        public IEnumerable<IGenericSymbol> GetNormalSymbols() => Roots.Values.SelectMany(i => i.RootChildren).Select(i => i.Symbol).Where(i => i is not null)!;
+
         public static IEnumerable<string> GetAllAmethystFilesFromDirectory(string dir) => Glob.Files(dir, "**/*.ame").Select(i => Path.Join(dir, i));
     }
 }

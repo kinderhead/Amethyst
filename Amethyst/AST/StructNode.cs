@@ -43,6 +43,8 @@ namespace Amethyst.AST
         public readonly ContainerType Type = type;
         private StructType? selfType;
 
+        public IGenericSymbol? Symbol => null;
+
         public NamespacedID? Provides => ID;
         public bool Export { get; set; } = true;
 

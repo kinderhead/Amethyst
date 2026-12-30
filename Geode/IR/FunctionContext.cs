@@ -133,7 +133,7 @@ namespace Geode.IR
             {
                 foreach (var i in Compiler.IR.UsingsHolder.Value?.Usings ?? [])
                 {
-                    if (GetGlobalSymbol($"{i}{name}") is { } us) return us;
+                    if (GetGlobalSymbol($"{i.Name}{name}") is { } us) return us;
                 }
             }
 

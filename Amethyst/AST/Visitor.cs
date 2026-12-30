@@ -65,7 +65,7 @@ namespace Amethyst.AST
                     case AmethystParser.UsingStatementContext usings:
                     {
                         var id = Visit(usings.id());
-                        root.Usings.Add(id.Contains(':') ? id + '/' : id + ':');
+                        root.Usings.Add((id.Contains(':') ? id + '/' : id + ':', Loc(usings).Start.Line));
                         break;
                     }
                 }

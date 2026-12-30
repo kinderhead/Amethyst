@@ -21,7 +21,8 @@ if (os.path.isdir("dist")):
     shutil.rmtree("dist")
 os.mkdir("dist")
 
-dists = ["windows", "windows-arm", "linux", "mac"]
+# dists = ["windows", "windows-arm", "linux", "mac"]
+dists = ["windows", "windows-arm", "linux"]
 for i in dists:
     print(f"Downloading dist for {i}")
     call(f"gh run download {runId} -n amethyst-{i} -D dist/amethyst-{i}")

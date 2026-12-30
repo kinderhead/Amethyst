@@ -12,6 +12,6 @@ namespace Geode
 
     public record GlobalSymbol(NamespacedID ID, LocationRange Location, IValue Value, bool Hidden) : IGenericSymbol
     {
-        public string Name => Location.ToString();
+        public string Name => ID.ToString();
     }
 }

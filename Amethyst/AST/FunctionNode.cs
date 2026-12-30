@@ -36,6 +36,8 @@ namespace Amethyst.AST
         public NamespacedID? Provides => null;
         public bool Export { get; set; } = true;
 
+        public IGenericSymbol? Symbol { get; private set; }
+
         public IEnumerable<NamespacedID> GetTypeDependencies(Compiler ctx) =>
             ReturnType.SoftResolve(ctx, ID.ContainingFolder).Concat(Parameters.SelectMany(i => i.Type.SoftResolve(ctx, ID.ContainingFolder)));
 
@@ -61,7 +63,11 @@ namespace Amethyst.AST
                 : new RawFunctionValue(type.Parameters.Length == 0 ? ID : realID, type, Location);
 
             if (ctx.IR.GetGlobal(ID) is OverloadedFunctionValue overload) overload.Add(func);
-            else ctx.IR.AddSymbol(new(ID, Location, new OverloadedFunctionValue(ID).Add(func), false));
+            else
+            {
+                Symbol = new GlobalSymbol(ID, Location, new OverloadedFunctionValue(ID).Add(func), false);
+                ctx.IR.AddSymbol((GlobalSymbol)Symbol);
+            }
 
             ctx.IR.AddSymbol(new(realID, Location, func, true));
             ID = realID;

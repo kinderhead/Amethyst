@@ -2,6 +2,6 @@ namespace Geode
 {
     public interface IUsingsHolder
     {
-        List<string> Usings { get; }
+        List<(string Name, int StartLine)> Usings { get; }
     }
 }

@@ -16,7 +16,7 @@ namespace Amethyst.LSP.Handlers
                 {
                     if (compiler.GetNodeAtLocation(request.Position.ToGeode(handler.UriToPath(request.TextDocument.Uri))) is { } node)
                     {
-                        await Console.Error.WriteLineAsync(node.GetType().Name);
+                        // await Console.Error.WriteLineAsync(node.GetType().Name);
                         if (node.OnHover() is { } res) return res;
                         break;
                     }

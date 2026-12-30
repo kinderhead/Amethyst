@@ -36,7 +36,7 @@ namespace Amethyst.AST.Statements
             return success;
         }
 
-        public IEnumerable<IGenericSymbol> GetLocals()
+        public IEnumerable<IGenericSymbol> GetSymbols()
         {
             if (lspCache is null) return [];
             return lspCache.GetAllLocals();

@@ -1,7 +1,10 @@
+using Amethyst.IR;
 using EmmyLua.LanguageServer.Framework.Protocol.Message.Completion;
 using EmmyLua.LanguageServer.Framework.Protocol.Message.Hover;
+using EmmyLua.LanguageServer.Framework.Protocol.Model.Kind;
 using Geode;
 using Geode.IR;
+using Geode.Types;
 
 namespace Amethyst.LSP
 {
@@ -11,22 +14,48 @@ namespace Amethyst.LSP
         {
             public HoverResponse GetHover() => LSPUtils.GenericHover($"{sym.Value.Type} {sym.Name}");
 
-            public CompletionItem GetCompletion() =>
-                sym switch
+            public CompletionItem GetCompletion()
+            {
+                var kind = sym.Value.Type switch
                 {
-                    LocalSymbol local => new()
+                    FunctionType => CompletionItemKind.Function,
+                    _ => CompletionItemKind.Variable
+                };
+
+                return sym switch
+                {
+                    LocalSymbol or GlobalSymbol => new()
                     {
-                        Label = local.Name,
-                        Detail = $"{local.Value.Type} {local.Name}",
-                        Kind = CompletionItemKind.Variable
+                        Label = sym.Name,
+                        Detail = $"{sym.Value.Type} {sym.Name}",
+                        Kind = kind,
+                        InsertTextFormat = kind == CompletionItemKind.Function ? InsertTextFormat.Snippet : null,
+                        InsertText = kind == CompletionItemKind.Function ? $"{sym.Name}($0)" : null
                     },
                     _ => throw new NotImplementedException()
                 };
+            }
         }
 
         extension(TypeSpecifier type)
         {
             public HoverResponse GetHover() => LSPUtils.GenericHover(type.ToString());
+        }
+
+        extension(GlobalTypeSymbol sym)
+        {
+            public CompletionItem GetCompletion()
+            {
+                return sym.Type switch
+                {
+                    _ => new()
+                    {
+                        Label = sym.ID.ToString(),
+                        Detail = sym.Type.ToString(),
+                        Kind = CompletionItemKind.Class
+                    }
+                };
+            }
         }
     }
 }

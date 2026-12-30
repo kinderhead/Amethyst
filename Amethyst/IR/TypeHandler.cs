@@ -2,7 +2,9 @@ using Amethyst.AST;
 using Amethyst.Errors;
 using Amethyst.IR.Instructions;
 using Amethyst.IR.Types;
+using Amethyst.LSP;
 using Datapack.Net.Utils;
+using EmmyLua.LanguageServer.Framework.Protocol.Message.Completion;
 using Geode;
 using Geode.Errors;
 using Geode.IR;
@@ -58,7 +60,7 @@ namespace Amethyst.IR
             {
                 foreach (var i in Compiler.IR.UsingsHolder.Value?.Usings ?? [])
                 {
-                    if (types.TryGetValue($"{i}{type}", out var us)) return us.Type;
+                    if (types.TryGetValue($"{i.Name}{type}", out var us)) return us.Type;
                 }
             }
 
@@ -76,7 +78,7 @@ namespace Amethyst.IR
             {
                 foreach (var i in Compiler.IR.UsingsHolder.Value?.Usings ?? [])
                 {
-                    if (softTypes.ContainsKey($"{i}{type}")) return $"{i}{type}";
+                    if (softTypes.ContainsKey($"{i.Name}{type}")) return $"{i.Name}{type}";
                 }
             }
 
@@ -162,6 +164,8 @@ namespace Amethyst.IR
                 RecurseTypes(i, processed, ref errored);
             }
         }
+
+        public IEnumerable<CompletionItem> GetCompletions() => types.Values.Select(i => i.GetCompletion());
     }
 
     public record GlobalTypeSymbol(NamespacedID ID, LocationRange Location, TypeSpecifier Type);

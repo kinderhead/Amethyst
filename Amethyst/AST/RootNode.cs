@@ -13,7 +13,7 @@ namespace Amethyst.AST
         public readonly List<FunctionNode> Functions = [];
         public readonly List<IRootChild> RootChildren = [];
 
-        public List<string> Usings { get; } = ["minecraft:", "builtin:"];
+        public List<(string Name, int StartLine)> Usings { get; } = [("minecraft:", 0), ("builtin:", 0)];
 
         public bool BuildSoftTypes()
         {
@@ -71,6 +71,8 @@ namespace Amethyst.AST
         LocationRange Location { get; }
         NamespacedID? Provides { get; }
         bool Export { get; set; }
+
+        IGenericSymbol? Symbol { get; }
 
         IEnumerable<NamespacedID> GetTypeDependencies(Compiler ctx);
         void Process(Compiler ctx, RootNode root);
