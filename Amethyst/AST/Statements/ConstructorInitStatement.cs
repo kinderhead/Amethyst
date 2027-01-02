@@ -11,7 +11,7 @@ using Geode.Values;
 
 namespace Amethyst.AST.Statements
 {
-    public class ConstructorInitStatement(LocationRange loc, AbstractTypeSpecifier self, Expression? baseCall) : Statement(loc)
+    public partial class ConstructorInitStatement(LocationRange loc, AbstractTypeSpecifier self, Expression? baseCall) : Statement(loc)
     {
         public readonly Expression? BaseCall = baseCall;
         public readonly AbstractTypeSpecifier Self = self;
@@ -26,7 +26,7 @@ namespace Amethyst.AST.Statements
                 _ => throw new InvalidTypeError(actualThisType.ToString(), "struct or class")
             };
 
-            var self = actualThisType is StructType ? ctx.RegisterLocal("this", thisType, Location) : new ValueRef(ctx.GetVariable("this"));
+            var self = actualThisType is StructType ? ctx.RegisterLocal("this", thisType, Location).Variable : new ValueRef(ctx.GetVariable("this"));
             ValueRef? def = null;
 
             if (BaseCall is CallExpression call && actualThisType is ReferenceType) call.Args.Insert(0, new VariableExpression(call.Location, "this"));

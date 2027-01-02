@@ -3,9 +3,9 @@ using Geode.IR;
 
 namespace Amethyst.AST.Expressions
 {
-	public class ValueRefExpression(LocationRange loc, ValueRef val) : Expression(loc)
-	{
-		public readonly ValueRef Value = val;
-		protected override ValueRef ExecuteImpl(FunctionContext ctx, TypeSpecifier? expected) => Value;
-	}
+    public partial class ValueRefExpression(LocationRange loc, ValueRef val) : Expression(loc)
+    {
+        public readonly ValueRef Value = val;
+        protected override ValueRef ExecuteImpl(FunctionContext ctx, TypeSpecifier? expected) => Value;
+    }
 }

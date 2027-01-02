@@ -5,9 +5,10 @@ using Geode.IR;
 
 namespace Amethyst.AST.Statements
 {
-    public class BlockNode(LocationRange loc) : Statement(loc)
+    public partial class BlockNode(LocationRange loc) : Statement(loc)
     {
         public readonly List<Statement> Statements = [];
+        private FunctionContext.Scope? lspCache;
 
         public override void Compile(FunctionContext ctx)
         {
@@ -22,15 +23,23 @@ namespace Amethyst.AST.Statements
             var success = true;
 
             ctx.PushScope();
+            lspCache = ctx.CurrentScope;
 
             foreach (var i in Statements)
             {
-                if (!ctx.Compiler.WrapError(i.Location, ctx, [DebuggerNonUserCode]() => i.Compile(ctx))) success = false;
+                // ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract
+                if (i is null || !ctx.Compiler.WrapError(i.Location, ctx, [DebuggerNonUserCode]() => i.Compile(ctx))) success = false;
             }
 
             ctx.PopScope();
 
             return success;
+        }
+
+        public IEnumerable<IGenericSymbol> GetSymbols()
+        {
+            if (lspCache is null) return [];
+            return lspCache.GetAllLocals();
         }
     }
 }

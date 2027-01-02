@@ -2,7 +2,9 @@ using Amethyst.AST;
 using Amethyst.Errors;
 using Amethyst.IR.Instructions;
 using Amethyst.IR.Types;
+using Amethyst.LSP;
 using Datapack.Net.Utils;
+using EmmyLua.LanguageServer.Framework.Protocol.Message.Completion;
 using Geode;
 using Geode.Errors;
 using Geode.IR;
@@ -15,13 +17,13 @@ namespace Amethyst.IR
     {
         public readonly Compiler Compiler = compiler;
 
-        private readonly Dictionary<NamespacedID, IRootChild> softTypes = [];
+        private readonly Dictionary<NamespacedID, RootChild> softTypes = [];
         private readonly Dictionary<NamespacedID, StructType> typeInfo = [];
         private readonly Dictionary<NamespacedID, GlobalTypeSymbol> types = [];
 
         public GlobalTypeSymbol this[NamespacedID id] => types[id];
 
-        public void RegisterSoftType(IRootChild node)
+        public void RegisterSoftType(RootChild node)
         {
             if (node.Provides is not { } id) return;
             if (softTypes.TryGetValue(id, out var old)) throw new RedefinedSymbolError(id.ToString(), old.Location);
@@ -47,18 +49,20 @@ namespace Amethyst.IR
             types.Remove(id);
         }
 
-        public TypeSpecifier Find(string baseNamespace, string type)
+        public TypeSpecifier Find(string baseNamespace, string type) => FindSymbol(baseNamespace, type).Type;
+
+        public GlobalTypeSymbol FindSymbol(string baseNamespace, string type)
         {
             if (type.Contains(':'))
             {
-                if (types.TryGetValue(type, out var ret)) return ret.Type;
+                if (types.TryGetValue(type, out var ret)) return ret;
             }
-            else if (GeodeBuilder.NamespaceWalk(baseNamespace, type, types) is { } sym) return sym.Type;
+            else if (GeodeBuilder.NamespaceWalk(baseNamespace, type, types) is { } sym) return sym;
             else
             {
                 foreach (var i in Compiler.IR.UsingsHolder.Value?.Usings ?? [])
                 {
-                    if (types.TryGetValue($"{i}{type}", out var us)) return us.Type;
+                    if (types.TryGetValue($"{i.Name}{type}", out var us)) return us;
                 }
             }
 
@@ -76,7 +80,7 @@ namespace Amethyst.IR
             {
                 foreach (var i in Compiler.IR.UsingsHolder.Value?.Usings ?? [])
                 {
-                    if (softTypes.ContainsKey($"{i}{type}")) return $"{i}{type}";
+                    if (softTypes.ContainsKey($"{i.Name}{type}")) return $"{i.Name}{type}";
                 }
             }
 
@@ -106,7 +110,7 @@ namespace Amethyst.IR
             var graph = new TypeGraph();
             foreach (var root in Compiler.Roots.Values)
             {
-                foreach (var i in root.Children.Where(i => i.Provides is not null))
+                foreach (var i in root.RootChildren.Where(i => i.Provides is not null))
                 {
                     graph.Add(i, root);
                 }
@@ -114,7 +118,7 @@ namespace Amethyst.IR
 
             if (graph.Compute(Compiler)) errored = true;
 
-            HashSet<IRootChild> processed = [];
+            HashSet<RootChild> processed = [];
             foreach (var i in graph.Roots)
             {
                 RecurseTypes(i, processed, ref errored);
@@ -133,7 +137,7 @@ namespace Amethyst.IR
             // Process functions and other things that don't provide types
             foreach (var root in Compiler.Roots.Values)
             {
-                foreach (var i in root.Children)
+                foreach (var i in root.RootChildren)
                 {
                     if (!Compiler.WrapError(i.Location, () =>
                         {
@@ -146,7 +150,7 @@ namespace Amethyst.IR
             return !errored;
         }
 
-        private void RecurseTypes(TypeGraphNode node, HashSet<IRootChild> processed, ref bool errored)
+        private void RecurseTypes(TypeGraphNode node, HashSet<RootChild> processed, ref bool errored)
         {
             if (!processed.Add(node.Child))
             {
@@ -162,6 +166,8 @@ namespace Amethyst.IR
                 RecurseTypes(i, processed, ref errored);
             }
         }
+
+        public IEnumerable<CompletionItem> GetCompletions() => types.Values.Select(i => i.GetCompletion());
     }
 
     public record GlobalTypeSymbol(NamespacedID ID, LocationRange Location, TypeSpecifier Type);

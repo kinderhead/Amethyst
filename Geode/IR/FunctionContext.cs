@@ -10,34 +10,32 @@ using Geode.Types;
 using Geode.Util;
 using Geode.Util.Algorithm;
 using Geode.Values;
-using JetBrains.Annotations;
 using Spectre.Console;
 
 namespace Geode.IR
 {
     public class FunctionContext : Graph<Block>
     {
+        private readonly Stack<Scope> activeScopes = [];
+        private readonly List<Block> blocks = [];
         public readonly ICompiler Compiler;
         public readonly RawFunctionValue Decl;
+        private readonly List<MCFunction> dependencies = [];
 
         public readonly Block ExitBlock;
+
+        private readonly List<IValue> extraLocals = [];
         public readonly bool HasTagPriority;
         public readonly bool IsMacroFunction;
+        private readonly Dictionary<string, int> labelCounters = [];
         public readonly LocationRange Location;
 
         public readonly Stack<LocationRange> LocationStack = [];
-        public readonly IEnumerable<NamespacedID> Tags;
-
-        private readonly Stack<Scope> activeScopes = [];
-        private readonly List<Block> blocks = [];
-        private readonly List<MCFunction> dependencies = [];
-
-        private readonly List<IValue> extraLocals = [];
-        private readonly Dictionary<string, int> labelCounters = [];
         private readonly Stack<(Block loop, Action iter, Block end)> loopStack = [];
 
         // Could just be the max register used, but who knows if one goes poof somewhere
         private readonly HashSet<int> registersInUse = [];
+        public readonly IEnumerable<NamespacedID> Tags;
         private readonly List<Scope> totalScopes = [];
         private int tmpStackVars;
 
@@ -93,42 +91,48 @@ namespace Geode.IR
         ];
 
         public IEnumerable<Variable> AllVariables => AllLocals.OfType<Variable>();
+        public Scope? CurrentScope => activeScopes.Count == 0 ? null : activeScopes.Peek();
 
         public void PushScope()
         {
-            var scope = new Scope();
+            var scope = new Scope(this);
             totalScopes.Add(scope);
             activeScopes.Push(scope);
         }
 
         public void PopScope() => activeScopes.Pop();
 
-        public IValue GetVariable(string name) => GetVariableOrNull(name) ?? throw new UndefinedSymbolError(name);
+        public IValue GetVariable(string name) => GetSymbol(name).Value;
+        public IGenericSymbol GetSymbol(string name) => GetSymbolOrNull(name) ?? throw new UndefinedSymbolError(name);
 
-        public IValue? GetLocalVariableOrNull(string name)
+        public IValue? GetLocalVariableOrNull(string name) => GetLocalSymbolOrNull(name)?.Value;
+
+        public LocalSymbol? GetLocalSymbolOrNull(string name)
         {
             foreach (var i in activeScopes.Reverse())
             {
-                if (i.Locals.TryGetValue(name, out var variable)) return variable.Value;
+                if (i.Locals.TryGetValue(name, out var variable)) return variable;
             }
 
             return null;
         }
 
-        public IValue? GetVariableOrNull(string name)
+        public IValue? GetVariableOrNull(string name) => GetSymbolOrNull(name)?.Value;
+
+        public IGenericSymbol? GetSymbolOrNull(string name)
         {
-            if (GetLocalVariableOrNull(name) is { } local) return local;
+            if (GetLocalSymbolOrNull(name) is { } local) return local;
 
             if (name.Contains(':'))
             {
-                if (GetGlobal(new(name)) is { } v) return v;
+                if (GetGlobalSymbol(new(name)) is { } v) return v;
             }
-            else if (GetGlobalWalk(Decl.ID.ContainingFolder, name) is { } v2) return v2;
+            else if (GetGlobalSymbolWalk(Decl.ID.ContainingFolder, name) is { } v2) return v2;
             else
             {
                 foreach (var i in Compiler.IR.UsingsHolder.Value?.Usings ?? [])
                 {
-                    if (GetGlobal($"{i}{name}") is { } us) return us;
+                    if (GetGlobalSymbol($"{i.Name}{name}") is { } us) return us;
                 }
             }
 
@@ -136,25 +140,28 @@ namespace Geode.IR
         }
 
         public IValue? GetGlobal(NamespacedID id) => Compiler.IR.GetGlobal(id);
+        public GlobalSymbol? GetGlobalSymbol(NamespacedID id) => Compiler.IR.GetGlobalSymbol(id);
 
         public IValue GetGlobalOrThrow(NamespacedID id) => GetGlobalOrThrow<IValue>(id);
         public T GetGlobalOrThrow<T>(NamespacedID id) where T : class, IValue => Compiler.IR.GetGlobal(id) as T ?? throw new UndefinedSymbolError(id.ToString());
 
+        public GlobalSymbol? GetGlobalSymbolWalk(string baseNamespace, string name) => Compiler.IR.GetGlobalSymbolWalk(baseNamespace, name);
         public IValue? GetGlobalWalk(string baseNamespace, string name) => Compiler.IR.GetGlobalWalk(baseNamespace, name);
         public IValue? GetConstructorOrNull(TypeSpecifier type) => Compiler.IR.GetConstructorOrNull(type);
 
-        public Variable RegisterLocal(string name, TypeSpecifier type, LocationRange loc)
+        public (LocalSymbol Symbol, Variable Variable) RegisterLocal(string name, TypeSpecifier type, LocationRange loc)
         {
             var val = new Variable(name, Compiler.IR.RuntimeID, "frame", activeScopes.Count - 1, type);
-            RegisterLocal(name, val, loc);
-            return val;
+            return (RegisterLocal(name, val, loc), val);
         }
 
-        public void RegisterLocal(string name, IValue val, LocationRange loc)
+        public LocalSymbol RegisterLocal(string name, IValue val, LocationRange loc)
         {
             if (activeScopes.Peek().Locals.TryGetValue(name, out var orig)) throw new RedefinedSymbolError(name, orig.Location);
 
-            activeScopes.Peek().Locals[name] = new(name, val, loc);
+            var sym = new LocalSymbol(name, val, loc, false);
+            activeScopes.Peek().Locals[name] = sym;
+            return sym;
         }
 
         public void RegisterExtraLocal(IValue val) => extraLocals.Add(val);
@@ -577,11 +584,19 @@ namespace Geode.IR
         public StackValue GetFunctionReturnValue() => GetFunctionReturnValue(Decl.FuncType.ReturnType, UsesStack ? -2 : -1);
         public StackValue GetFunctionReturnValue(TypeSpecifier type, int depth = -2) => new(depth, Compiler.IR.RuntimeID, "ret", type);
 
-        private class Scope
+        public class Scope(FunctionContext ctx)
         {
+            public readonly FunctionContext Ctx = ctx;
             public readonly Dictionary<string, LocalSymbol> Locals = [];
+            public readonly Scope? PreviousScope = ctx.CurrentScope;
+
+            public IEnumerable<IGenericSymbol> GetAllLocals()
+            {
+                if (PreviousScope is not null) return [.. Locals.Values, ..PreviousScope.GetAllLocals()];
+                return Locals.Values;
+            }
         }
     }
 
-    public record LocalSymbol([UsedImplicitly] string Name, IValue Value, LocationRange Location);
+    public record LocalSymbol(string Name, IValue Value, LocationRange Location, bool Hidden) : IGenericSymbol;
 }

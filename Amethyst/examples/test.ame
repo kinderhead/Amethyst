@@ -15,15 +15,7 @@ entitydef minecraft:sheep implements minecraft:base {
 }
 /* The rest can be modified */
 
-#[<121.0]
-struct test {
-    #[<121.0]
-    int x;
-}
-
 #load
 void main() {
-    test obj;
-    print(obj);
     amethyst:exit();
 }

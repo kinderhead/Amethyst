@@ -149,7 +149,7 @@ indexExpression
     ;
 
 propertyExpression
-    : Dot RawIdentifier
+    : Dot RawIdentifier?
     ;
 
 rangeExpression

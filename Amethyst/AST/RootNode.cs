@@ -7,20 +7,20 @@ using Geode.IR;
 
 namespace Amethyst.AST
 {
-    public class RootNode(LocationRange loc, Compiler ctx) : Node(loc), IUsingsHolder
+    public partial class RootNode(LocationRange loc, Compiler ctx) : Node(loc), IUsingsHolder
     {
-        public readonly List<IRootChild> Children = [];
         public readonly Compiler Ctx = ctx;
         public readonly List<FunctionNode> Functions = [];
+        public readonly List<RootChild> RootChildren = [];
 
-        public List<string> Usings { get; } = ["minecraft:", "builtin:"];
+        public List<(string Name, int StartLine)> Usings { get; } = [("minecraft:", 0), ("builtin:", 0)];
 
         public bool BuildSoftTypes()
         {
             var success = true;
             Ctx.IR.UsingsHolder.Value = this;
 
-            foreach (var i in Children)
+            foreach (var i in RootChildren)
             {
                 if (!Ctx.WrapError(i.Location, () => Ctx.TypeHandler.RegisterSoftType(i))) success = false;
             }
@@ -33,7 +33,7 @@ namespace Amethyst.AST
             var success = true;
             Ctx.IR.UsingsHolder.Value = this;
 
-            foreach (var i in Children)
+            foreach (var i in RootChildren)
             {
                 if (!Ctx.WrapError(i.Location, [DebuggerNonUserCode]() => { i.Process(Ctx, this); })) success = false;
             }
@@ -66,15 +66,20 @@ namespace Amethyst.AST
         }
     }
 
-    public interface IRootChild
+    public abstract class RootChild(LocationRange loc) : Node(loc)
     {
-        LocationRange Location { get; }
-        NamespacedID? Provides { get; }
-        bool Export { get; set; }
+        public bool Export = true;
+        public abstract NamespacedID? Provides { get; }
 
-        IEnumerable<NamespacedID> GetTypeDependencies(Compiler ctx);
-        void Process(Compiler ctx, RootNode root);
-        void SecondPass(Compiler ctx, RootNode root);
-        void GenDeclaration(StringBuilder builder, Compiler ctx);
+        public abstract IGenericSymbol? Symbol { get; }
+
+        public abstract IEnumerable<NamespacedID> GetTypeDependencies(Compiler ctx);
+        public abstract void Process(Compiler ctx, RootNode root);
+
+        public virtual void SecondPass(Compiler ctx, RootNode root)
+        {
+        }
+
+        public abstract void GenDeclaration(StringBuilder builder, Compiler ctx);
     }
 }

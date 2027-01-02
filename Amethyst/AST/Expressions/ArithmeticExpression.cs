@@ -7,7 +7,7 @@ using Geode.Types;
 
 namespace Amethyst.AST.Expressions
 {
-    public class ArithmeticExpression(LocationRange loc, Expression left, ScoreOperation op, Expression right) : Expression(loc)
+    public partial class ArithmeticExpression(LocationRange loc, Expression left, ScoreOperation op, Expression right) : Expression(loc)
     {
         public readonly Expression Left = left;
         public readonly ScoreOperation Op = op;

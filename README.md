@@ -25,7 +25,10 @@ Nightly builds can be accessed through Github Actions or here:
 | -- | ------ |
 | Windows | [x86-64](https://nightly.link/kinderhead/Amethyst/workflows/amethyst/master/amethyst-windows.zip) ([installer](https://nightly.link/kinderhead/Amethyst/workflows/amethyst/master/amethyst-windows-installer.zip)) <br/> [Arm](https://nightly.link/kinderhead/Amethyst/workflows/amethyst/master/amethyst-windows-arm.zip) ([installer](https://nightly.link/kinderhead/Amethyst/workflows/amethyst/master/amethyst-windows-arm-installer.zip))|
 | Linux | [x86-64](https://nightly.link/kinderhead/Amethyst/workflows/amethyst/master/amethyst-linux.zip) ([.deb, .pkg.tar.zst](https://nightly.link/kinderhead/Amethyst/workflows/amethyst/master/amethyst-linux-pkgs.zip)) |
-| Mac | [Apple Silicon](https://nightly.link/kinderhead/Amethyst/workflows/amethyst/master/amethyst-mac.zip) |
+
+[//]: # (| Mac | [Apple Silicon]&#40;https://nightly.link/kinderhead/Amethyst/workflows/amethyst/master/amethyst-mac.zip&#41; |)
+
+The MacOS version is temporarily unsupported due to the lack of availability for Mac runners on Github Actions.
 
 Packages for the `apt` and `pacman` package managers are built and tested for each commit.
 

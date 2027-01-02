@@ -9,8 +9,7 @@ using Geode.Util;
 
 namespace Amethyst.AST.Expressions
 {
-    public class TargetSelectorExpression(LocationRange loc, TargetType type, MultiDictionary<string, Expression> args)
-        : Expression(loc)
+    public partial class TargetSelectorExpression(LocationRange loc, TargetType type, MultiDictionary<string, Expression> args) : Expression(loc)
     {
         public readonly MultiDictionary<string, Expression> Arguments = args;
         public readonly TargetType Type = type;

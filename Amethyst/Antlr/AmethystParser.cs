@@ -2708,13 +2708,22 @@ public partial class AmethystParser : Parser {
 	public PropertyExpressionContext propertyExpression() {
 		PropertyExpressionContext _localctx = new PropertyExpressionContext(Context, State);
 		EnterRule(_localctx, 66, RULE_propertyExpression);
+		int _la;
 		try {
 			EnterOuterAlt(_localctx, 1);
 			{
 			State = 401;
 			Match(Dot);
-			State = 402;
-			Match(RawIdentifier);
+			State = 403;
+			ErrorHandler.Sync(this);
+			_la = TokenStream.LA(1);
+			if (_la==RawIdentifier) {
+				{
+				State = 402;
+				Match(RawIdentifier);
+				}
+			}
+
 			}
 		}
 		catch (RecognitionException re) {
@@ -2755,7 +2764,7 @@ public partial class AmethystParser : Parser {
 		EnterRule(_localctx, 68, RULE_rangeExpression);
 		int _la;
 		try {
-			State = 413;
+			State = 414;
 			ErrorHandler.Sync(this);
 			switch (TokenStream.LA(1)) {
 			case LParen:
@@ -2768,21 +2777,21 @@ public partial class AmethystParser : Parser {
 			case Number:
 				EnterOuterAlt(_localctx, 1);
 				{
-				State = 404;
+				State = 405;
 				primaryExpression();
-				State = 409;
+				State = 410;
 				ErrorHandler.Sync(this);
 				_la = TokenStream.LA(1);
 				if (_la==RangeOp) {
 					{
-					State = 405;
+					State = 406;
 					Match(RangeOp);
-					State = 407;
+					State = 408;
 					ErrorHandler.Sync(this);
-					switch ( Interpreter.AdaptivePredict(TokenStream,46,Context) ) {
+					switch ( Interpreter.AdaptivePredict(TokenStream,47,Context) ) {
 					case 1:
 						{
-						State = 406;
+						State = 407;
 						primaryExpression();
 						}
 						break;
@@ -2795,9 +2804,9 @@ public partial class AmethystParser : Parser {
 			case RangeOp:
 				EnterOuterAlt(_localctx, 2);
 				{
-				State = 411;
-				Match(RangeOp);
 				State = 412;
+				Match(RangeOp);
+				State = 413;
 				primaryExpression();
 				}
 				break;
@@ -2855,66 +2864,66 @@ public partial class AmethystParser : Parser {
 		PrimaryExpressionContext _localctx = new PrimaryExpressionContext(Context, State);
 		EnterRule(_localctx, 70, RULE_primaryExpression);
 		try {
-			State = 426;
+			State = 427;
 			ErrorHandler.Sync(this);
 			switch (TokenStream.LA(1)) {
 			case Boolean:
 				EnterOuterAlt(_localctx, 1);
 				{
-				State = 415;
+				State = 416;
 				Match(Boolean);
 				}
 				break;
 			case RawIdentifier:
 				EnterOuterAlt(_localctx, 2);
 				{
-				State = 416;
+				State = 417;
 				id();
 				}
 				break;
 			case String:
 				EnterOuterAlt(_localctx, 3);
 				{
-				State = 417;
+				State = 418;
 				Match(String);
 				}
 				break;
 			case Number:
 				EnterOuterAlt(_localctx, 4);
 				{
-				State = 418;
+				State = 419;
 				Match(Number);
 				}
 				break;
 			case LSquareBrak:
 				EnterOuterAlt(_localctx, 5);
 				{
-				State = 419;
+				State = 420;
 				listLiteral();
 				}
 				break;
 			case LBrak:
 				EnterOuterAlt(_localctx, 6);
 				{
-				State = 420;
+				State = 421;
 				compoundLiteral();
 				}
 				break;
 			case TargetSelectorVariable:
 				EnterOuterAlt(_localctx, 7);
 				{
-				State = 421;
+				State = 422;
 				targetSelector();
 				}
 				break;
 			case LParen:
 				EnterOuterAlt(_localctx, 8);
 				{
-				State = 422;
-				Match(LParen);
 				State = 423;
-				expression();
+				Match(LParen);
 				State = 424;
+				expression();
+				State = 425;
 				Match(RParen);
 				}
 				break;
@@ -2967,35 +2976,35 @@ public partial class AmethystParser : Parser {
 		try {
 			EnterOuterAlt(_localctx, 1);
 			{
-			State = 428;
+			State = 429;
 			Match(LSquareBrak);
-			State = 437;
+			State = 438;
 			ErrorHandler.Sync(this);
 			_la = TokenStream.LA(1);
 			if ((((_la) & ~0x3f) == 0 && ((1L << _la) & -2385781738686115840L) != 0)) {
 				{
-				State = 429;
+				State = 430;
 				expression();
-				State = 434;
+				State = 435;
 				ErrorHandler.Sync(this);
 				_la = TokenStream.LA(1);
 				while (_la==Comma) {
 					{
 					{
-					State = 430;
-					Match(Comma);
 					State = 431;
+					Match(Comma);
+					State = 432;
 					expression();
 					}
 					}
-					State = 436;
+					State = 437;
 					ErrorHandler.Sync(this);
 					_la = TokenStream.LA(1);
 				}
 				}
 			}
 
-			State = 439;
+			State = 440;
 			Match(RSquareBrak);
 			}
 		}
@@ -3044,35 +3053,35 @@ public partial class AmethystParser : Parser {
 		try {
 			EnterOuterAlt(_localctx, 1);
 			{
-			State = 441;
+			State = 442;
 			Match(LBrak);
-			State = 450;
+			State = 451;
 			ErrorHandler.Sync(this);
 			_la = TokenStream.LA(1);
 			if (_la==RawIdentifier || _la==String) {
 				{
-				State = 442;
+				State = 443;
 				compoundKeyPair();
-				State = 447;
+				State = 448;
 				ErrorHandler.Sync(this);
 				_la = TokenStream.LA(1);
 				while (_la==Comma) {
 					{
 					{
-					State = 443;
-					Match(Comma);
 					State = 444;
+					Match(Comma);
+					State = 445;
 					compoundKeyPair();
 					}
 					}
-					State = 449;
+					State = 450;
 					ErrorHandler.Sync(this);
 					_la = TokenStream.LA(1);
 				}
 				}
 			}
 
-			State = 452;
+			State = 453;
 			Match(RBrak);
 			}
 		}
@@ -3115,7 +3124,7 @@ public partial class AmethystParser : Parser {
 		try {
 			EnterOuterAlt(_localctx, 1);
 			{
-			State = 454;
+			State = 455;
 			_la = TokenStream.LA(1);
 			if ( !(_la==RawIdentifier || _la==String) ) {
 			ErrorHandler.RecoverInline(this);
@@ -3124,9 +3133,9 @@ public partial class AmethystParser : Parser {
 				ErrorHandler.ReportMatch(this);
 			    Consume();
 			}
-			State = 455;
-			Match(Colon);
 			State = 456;
+			Match(Colon);
+			State = 457;
 			expression();
 			}
 		}
@@ -3176,42 +3185,42 @@ public partial class AmethystParser : Parser {
 		try {
 			EnterOuterAlt(_localctx, 1);
 			{
-			State = 458;
+			State = 459;
 			Match(TargetSelectorVariable);
-			State = 471;
+			State = 472;
 			ErrorHandler.Sync(this);
-			switch ( Interpreter.AdaptivePredict(TokenStream,56,Context) ) {
+			switch ( Interpreter.AdaptivePredict(TokenStream,57,Context) ) {
 			case 1:
 				{
-				State = 459;
+				State = 460;
 				Match(LSquareBrak);
-				State = 468;
+				State = 469;
 				ErrorHandler.Sync(this);
 				_la = TokenStream.LA(1);
 				if (_la==RawIdentifier) {
 					{
-					State = 460;
+					State = 461;
 					targetSelectorArgument();
-					State = 465;
+					State = 466;
 					ErrorHandler.Sync(this);
 					_la = TokenStream.LA(1);
 					while (_la==Comma) {
 						{
 						{
-						State = 461;
-						Match(Comma);
 						State = 462;
+						Match(Comma);
+						State = 463;
 						targetSelectorArgument();
 						}
 						}
-						State = 467;
+						State = 468;
 						ErrorHandler.Sync(this);
 						_la = TokenStream.LA(1);
 					}
 					}
 				}
 
-				State = 470;
+				State = 471;
 				Match(RSquareBrak);
 				}
 				break;
@@ -3256,22 +3265,22 @@ public partial class AmethystParser : Parser {
 		try {
 			EnterOuterAlt(_localctx, 1);
 			{
-			State = 473;
-			Match(RawIdentifier);
 			State = 474;
+			Match(RawIdentifier);
+			State = 475;
 			Match(Eq);
-			State = 477;
+			State = 478;
 			ErrorHandler.Sync(this);
-			switch ( Interpreter.AdaptivePredict(TokenStream,57,Context) ) {
+			switch ( Interpreter.AdaptivePredict(TokenStream,58,Context) ) {
 			case 1:
 				{
-				State = 475;
+				State = 476;
 				expression();
 				}
 				break;
 			case 2:
 				{
-				State = 476;
+				State = 477;
 				Match(Not);
 				}
 				break;
@@ -3323,35 +3332,35 @@ public partial class AmethystParser : Parser {
 		try {
 			EnterOuterAlt(_localctx, 1);
 			{
-			State = 479;
+			State = 480;
 			Match(LParen);
-			State = 488;
+			State = 489;
 			ErrorHandler.Sync(this);
 			_la = TokenStream.LA(1);
 			if (_la==Macro || _la==RawIdentifier) {
 				{
-				State = 480;
+				State = 481;
 				paramPair();
-				State = 485;
+				State = 486;
 				ErrorHandler.Sync(this);
 				_la = TokenStream.LA(1);
 				while (_la==Comma) {
 					{
 					{
-					State = 481;
-					Match(Comma);
 					State = 482;
+					Match(Comma);
+					State = 483;
 					paramPair();
 					}
 					}
-					State = 487;
+					State = 488;
 					ErrorHandler.Sync(this);
 					_la = TokenStream.LA(1);
 				}
 				}
 			}
 
-			State = 490;
+			State = 491;
 			Match(RParen);
 			}
 		}
@@ -3400,23 +3409,23 @@ public partial class AmethystParser : Parser {
 		try {
 			EnterOuterAlt(_localctx, 1);
 			{
-			State = 495;
+			State = 496;
 			ErrorHandler.Sync(this);
 			_la = TokenStream.LA(1);
 			while (_la==Macro) {
 				{
 				{
-				State = 492;
+				State = 493;
 				paramModifier();
 				}
 				}
-				State = 497;
+				State = 498;
 				ErrorHandler.Sync(this);
 				_la = TokenStream.LA(1);
 			}
-			State = 498;
-			type(0);
 			State = 499;
+			type(0);
+			State = 500;
 			id();
 			}
 		}
@@ -3465,35 +3474,35 @@ public partial class AmethystParser : Parser {
 		try {
 			EnterOuterAlt(_localctx, 1);
 			{
-			State = 501;
+			State = 502;
 			Match(LParen);
-			State = 510;
+			State = 511;
 			ErrorHandler.Sync(this);
 			_la = TokenStream.LA(1);
 			if (_la==Macro || _la==RawIdentifier) {
 				{
-				State = 502;
+				State = 503;
 				abstractParamPair();
-				State = 507;
+				State = 508;
 				ErrorHandler.Sync(this);
 				_la = TokenStream.LA(1);
 				while (_la==Comma) {
 					{
 					{
-					State = 503;
-					Match(Comma);
 					State = 504;
+					Match(Comma);
+					State = 505;
 					abstractParamPair();
 					}
 					}
-					State = 509;
+					State = 510;
 					ErrorHandler.Sync(this);
 					_la = TokenStream.LA(1);
 				}
 				}
 			}
 
-			State = 512;
+			State = 513;
 			Match(RParen);
 			}
 		}
@@ -3539,21 +3548,21 @@ public partial class AmethystParser : Parser {
 		try {
 			EnterOuterAlt(_localctx, 1);
 			{
-			State = 517;
+			State = 518;
 			ErrorHandler.Sync(this);
 			_la = TokenStream.LA(1);
 			while (_la==Macro) {
 				{
 				{
-				State = 514;
+				State = 515;
 				paramModifier();
 				}
 				}
-				State = 519;
+				State = 520;
 				ErrorHandler.Sync(this);
 				_la = TokenStream.LA(1);
 			}
-			State = 520;
+			State = 521;
 			type(0);
 			}
 		}
@@ -3590,7 +3599,7 @@ public partial class AmethystParser : Parser {
 		try {
 			EnterOuterAlt(_localctx, 1);
 			{
-			State = 522;
+			State = 523;
 			Match(Macro);
 			}
 		}
@@ -3639,35 +3648,35 @@ public partial class AmethystParser : Parser {
 		try {
 			EnterOuterAlt(_localctx, 1);
 			{
-			State = 524;
+			State = 525;
 			Match(LParen);
-			State = 533;
+			State = 534;
 			ErrorHandler.Sync(this);
 			_la = TokenStream.LA(1);
 			if ((((_la) & ~0x3f) == 0 && ((1L << _la) & -2385781738686115840L) != 0)) {
 				{
-				State = 525;
+				State = 526;
 				expression();
-				State = 530;
+				State = 531;
 				ErrorHandler.Sync(this);
 				_la = TokenStream.LA(1);
 				while (_la==Comma) {
 					{
 					{
-					State = 526;
-					Match(Comma);
 					State = 527;
+					Match(Comma);
+					State = 528;
 					expression();
 					}
 					}
-					State = 532;
+					State = 533;
 					ErrorHandler.Sync(this);
 					_la = TokenStream.LA(1);
 				}
 				}
 			}
 
-			State = 535;
+			State = 536;
 			Match(RParen);
 			}
 		}
@@ -3728,31 +3737,31 @@ public partial class AmethystParser : Parser {
 			EnterOuterAlt(_localctx, 1);
 			{
 			{
-			State = 538;
+			State = 539;
 			simpleType();
 			}
 			Context.Stop = TokenStream.LT(-1);
-			State = 554;
+			State = 555;
 			ErrorHandler.Sync(this);
-			_alt = Interpreter.AdaptivePredict(TokenStream,67,Context);
+			_alt = Interpreter.AdaptivePredict(TokenStream,68,Context);
 			while ( _alt!=2 && _alt!=global::Antlr4.Runtime.Atn.ATN.INVALID_ALT_NUMBER ) {
 				if ( _alt==1 ) {
 					if ( ParseListeners!=null )
 						TriggerExitRuleEvent();
 					_prevctx = _localctx;
 					{
-					State = 552;
+					State = 553;
 					ErrorHandler.Sync(this);
-					switch ( Interpreter.AdaptivePredict(TokenStream,66,Context) ) {
+					switch ( Interpreter.AdaptivePredict(TokenStream,67,Context) ) {
 					case 1:
 						{
 						_localctx = new TypeContext(_parentctx, _parentState);
 						PushNewRecursionContext(_localctx, _startState, RULE_type);
-						State = 540;
-						if (!(Precpred(Context, 5))) throw new FailedPredicateException(this, "Precpred(Context, 5)");
 						State = 541;
-						Match(LSquareBrak);
+						if (!(Precpred(Context, 5))) throw new FailedPredicateException(this, "Precpred(Context, 5)");
 						State = 542;
+						Match(LSquareBrak);
+						State = 543;
 						Match(RSquareBrak);
 						}
 						break;
@@ -3760,11 +3769,11 @@ public partial class AmethystParser : Parser {
 						{
 						_localctx = new TypeContext(_parentctx, _parentState);
 						PushNewRecursionContext(_localctx, _startState, RULE_type);
-						State = 543;
-						if (!(Precpred(Context, 4))) throw new FailedPredicateException(this, "Precpred(Context, 4)");
 						State = 544;
-						Match(LBrak);
+						if (!(Precpred(Context, 4))) throw new FailedPredicateException(this, "Precpred(Context, 4)");
 						State = 545;
+						Match(LBrak);
+						State = 546;
 						Match(RBrak);
 						}
 						break;
@@ -3772,9 +3781,9 @@ public partial class AmethystParser : Parser {
 						{
 						_localctx = new TypeContext(_parentctx, _parentState);
 						PushNewRecursionContext(_localctx, _startState, RULE_type);
-						State = 546;
-						if (!(Precpred(Context, 3))) throw new FailedPredicateException(this, "Precpred(Context, 3)");
 						State = 547;
+						if (!(Precpred(Context, 3))) throw new FailedPredicateException(this, "Precpred(Context, 3)");
+						State = 548;
 						Match(And);
 						}
 						break;
@@ -3782,9 +3791,9 @@ public partial class AmethystParser : Parser {
 						{
 						_localctx = new TypeContext(_parentctx, _parentState);
 						PushNewRecursionContext(_localctx, _startState, RULE_type);
-						State = 548;
-						if (!(Precpred(Context, 2))) throw new FailedPredicateException(this, "Precpred(Context, 2)");
 						State = 549;
+						if (!(Precpred(Context, 2))) throw new FailedPredicateException(this, "Precpred(Context, 2)");
+						State = 550;
 						Match(WeakRef);
 						}
 						break;
@@ -3792,18 +3801,18 @@ public partial class AmethystParser : Parser {
 						{
 						_localctx = new TypeContext(_parentctx, _parentState);
 						PushNewRecursionContext(_localctx, _startState, RULE_type);
-						State = 550;
-						if (!(Precpred(Context, 1))) throw new FailedPredicateException(this, "Precpred(Context, 1)");
 						State = 551;
+						if (!(Precpred(Context, 1))) throw new FailedPredicateException(this, "Precpred(Context, 1)");
+						State = 552;
 						abstractParamList();
 						}
 						break;
 					}
 					} 
 				}
-				State = 556;
+				State = 557;
 				ErrorHandler.Sync(this);
-				_alt = Interpreter.AdaptivePredict(TokenStream,67,Context);
+				_alt = Interpreter.AdaptivePredict(TokenStream,68,Context);
 			}
 			}
 		}
@@ -3842,7 +3851,7 @@ public partial class AmethystParser : Parser {
 		try {
 			EnterOuterAlt(_localctx, 1);
 			{
-			State = 557;
+			State = 558;
 			id();
 			}
 		}
@@ -3883,16 +3892,16 @@ public partial class AmethystParser : Parser {
 		try {
 			EnterOuterAlt(_localctx, 1);
 			{
-			State = 559;
+			State = 560;
 			Match(RawIdentifier);
-			State = 562;
+			State = 563;
 			ErrorHandler.Sync(this);
-			switch ( Interpreter.AdaptivePredict(TokenStream,68,Context) ) {
+			switch ( Interpreter.AdaptivePredict(TokenStream,69,Context) ) {
 			case 1:
 				{
-				State = 560;
-				Match(Colon);
 				State = 561;
+				Match(Colon);
+				State = 562;
 				Match(RawIdentifier);
 				}
 				break;
@@ -3928,7 +3937,7 @@ public partial class AmethystParser : Parser {
 	}
 
 	private static int[] _serializedATN = {
-		4,1,66,565,2,0,7,0,2,1,7,1,2,2,7,2,2,3,7,3,2,4,7,4,2,5,7,5,2,6,7,6,2,7,
+		4,1,66,566,2,0,7,0,2,1,7,1,2,2,7,2,2,3,7,3,2,4,7,4,2,5,7,5,2,6,7,6,2,7,
 		7,7,2,8,7,8,2,9,7,9,2,10,7,10,2,11,7,11,2,12,7,12,2,13,7,13,2,14,7,14,
 		2,15,7,15,2,16,7,16,2,17,7,17,2,18,7,18,2,19,7,19,2,20,7,20,2,21,7,21,
 		2,22,7,22,2,23,7,23,2,24,7,24,2,25,7,25,2,26,7,26,2,27,7,27,2,28,7,28,
@@ -3958,40 +3967,40 @@ public partial class AmethystParser : Parser {
 		1,27,1,27,5,27,360,8,27,10,27,12,27,363,9,27,1,28,1,28,1,28,5,28,368,8,
 		28,10,28,12,28,371,9,28,1,29,1,29,1,29,1,29,1,29,1,29,3,29,379,8,29,1,
 		30,5,30,382,8,30,10,30,12,30,385,9,30,1,30,1,30,1,31,1,31,1,31,1,31,5,
-		31,393,8,31,10,31,12,31,396,9,31,1,32,1,32,1,32,1,32,1,33,1,33,1,33,1,
-		34,1,34,1,34,3,34,408,8,34,3,34,410,8,34,1,34,1,34,3,34,414,8,34,1,35,
-		1,35,1,35,1,35,1,35,1,35,1,35,1,35,1,35,1,35,1,35,3,35,427,8,35,1,36,1,
-		36,1,36,1,36,5,36,433,8,36,10,36,12,36,436,9,36,3,36,438,8,36,1,36,1,36,
-		1,37,1,37,1,37,1,37,5,37,446,8,37,10,37,12,37,449,9,37,3,37,451,8,37,1,
-		37,1,37,1,38,1,38,1,38,1,38,1,39,1,39,1,39,1,39,1,39,5,39,464,8,39,10,
-		39,12,39,467,9,39,3,39,469,8,39,1,39,3,39,472,8,39,1,40,1,40,1,40,1,40,
-		3,40,478,8,40,1,41,1,41,1,41,1,41,5,41,484,8,41,10,41,12,41,487,9,41,3,
-		41,489,8,41,1,41,1,41,1,42,5,42,494,8,42,10,42,12,42,497,9,42,1,42,1,42,
-		1,42,1,43,1,43,1,43,1,43,5,43,506,8,43,10,43,12,43,509,9,43,3,43,511,8,
-		43,1,43,1,43,1,44,5,44,516,8,44,10,44,12,44,519,9,44,1,44,1,44,1,45,1,
-		45,1,46,1,46,1,46,1,46,5,46,529,8,46,10,46,12,46,532,9,46,3,46,534,8,46,
-		1,46,1,46,1,47,1,47,1,47,1,47,1,47,1,47,1,47,1,47,1,47,1,47,1,47,1,47,
-		1,47,1,47,1,47,5,47,553,8,47,10,47,12,47,556,9,47,1,48,1,48,1,49,1,49,
-		1,49,3,49,563,8,49,1,49,0,1,94,50,0,2,4,6,8,10,12,14,16,18,20,22,24,26,
-		28,30,32,34,36,38,40,42,44,46,48,50,52,54,56,58,60,62,64,66,68,70,72,74,
-		76,78,80,82,84,86,88,90,92,94,96,98,0,11,1,0,46,49,1,0,20,21,1,0,4,6,1,
-		0,10,11,2,0,31,31,38,42,1,0,51,52,1,0,44,45,1,0,32,33,1,0,34,36,5,0,33,
-		34,37,37,50,50,53,54,57,57,1,0,59,60,604,0,110,1,0,0,0,2,115,1,0,0,0,4,
-		119,1,0,0,0,6,123,1,0,0,0,8,133,1,0,0,0,10,149,1,0,0,0,12,152,1,0,0,0,
-		14,154,1,0,0,0,16,166,1,0,0,0,18,195,1,0,0,0,20,240,1,0,0,0,22,244,1,0,
-		0,0,24,249,1,0,0,0,26,272,1,0,0,0,28,281,1,0,0,0,30,283,1,0,0,0,32,286,
-		1,0,0,0,34,295,1,0,0,0,36,300,1,0,0,0,38,312,1,0,0,0,40,316,1,0,0,0,42,
-		318,1,0,0,0,44,320,1,0,0,0,46,330,1,0,0,0,48,332,1,0,0,0,50,340,1,0,0,
-		0,52,348,1,0,0,0,54,356,1,0,0,0,56,364,1,0,0,0,58,378,1,0,0,0,60,383,1,
-		0,0,0,62,388,1,0,0,0,64,397,1,0,0,0,66,401,1,0,0,0,68,413,1,0,0,0,70,426,
-		1,0,0,0,72,428,1,0,0,0,74,441,1,0,0,0,76,454,1,0,0,0,78,458,1,0,0,0,80,
-		473,1,0,0,0,82,479,1,0,0,0,84,495,1,0,0,0,86,501,1,0,0,0,88,517,1,0,0,
-		0,90,522,1,0,0,0,92,524,1,0,0,0,94,537,1,0,0,0,96,557,1,0,0,0,98,559,1,
-		0,0,0,100,109,3,2,1,0,101,109,3,4,2,0,102,109,3,8,4,0,103,109,3,16,8,0,
-		104,105,3,26,13,0,105,106,5,22,0,0,106,109,1,0,0,0,107,109,5,22,0,0,108,
-		100,1,0,0,0,108,101,1,0,0,0,108,102,1,0,0,0,108,103,1,0,0,0,108,104,1,
-		0,0,0,108,107,1,0,0,0,109,112,1,0,0,0,110,108,1,0,0,0,110,111,1,0,0,0,
-		111,113,1,0,0,0,112,110,1,0,0,0,113,114,5,0,0,1,114,1,1,0,0,0,115,116,
+		31,393,8,31,10,31,12,31,396,9,31,1,32,1,32,1,32,1,32,1,33,1,33,3,33,404,
+		8,33,1,34,1,34,1,34,3,34,409,8,34,3,34,411,8,34,1,34,1,34,3,34,415,8,34,
+		1,35,1,35,1,35,1,35,1,35,1,35,1,35,1,35,1,35,1,35,1,35,3,35,428,8,35,1,
+		36,1,36,1,36,1,36,5,36,434,8,36,10,36,12,36,437,9,36,3,36,439,8,36,1,36,
+		1,36,1,37,1,37,1,37,1,37,5,37,447,8,37,10,37,12,37,450,9,37,3,37,452,8,
+		37,1,37,1,37,1,38,1,38,1,38,1,38,1,39,1,39,1,39,1,39,1,39,5,39,465,8,39,
+		10,39,12,39,468,9,39,3,39,470,8,39,1,39,3,39,473,8,39,1,40,1,40,1,40,1,
+		40,3,40,479,8,40,1,41,1,41,1,41,1,41,5,41,485,8,41,10,41,12,41,488,9,41,
+		3,41,490,8,41,1,41,1,41,1,42,5,42,495,8,42,10,42,12,42,498,9,42,1,42,1,
+		42,1,42,1,43,1,43,1,43,1,43,5,43,507,8,43,10,43,12,43,510,9,43,3,43,512,
+		8,43,1,43,1,43,1,44,5,44,517,8,44,10,44,12,44,520,9,44,1,44,1,44,1,45,
+		1,45,1,46,1,46,1,46,1,46,5,46,530,8,46,10,46,12,46,533,9,46,3,46,535,8,
+		46,1,46,1,46,1,47,1,47,1,47,1,47,1,47,1,47,1,47,1,47,1,47,1,47,1,47,1,
+		47,1,47,1,47,1,47,5,47,554,8,47,10,47,12,47,557,9,47,1,48,1,48,1,49,1,
+		49,1,49,3,49,564,8,49,1,49,0,1,94,50,0,2,4,6,8,10,12,14,16,18,20,22,24,
+		26,28,30,32,34,36,38,40,42,44,46,48,50,52,54,56,58,60,62,64,66,68,70,72,
+		74,76,78,80,82,84,86,88,90,92,94,96,98,0,11,1,0,46,49,1,0,20,21,1,0,4,
+		6,1,0,10,11,2,0,31,31,38,42,1,0,51,52,1,0,44,45,1,0,32,33,1,0,34,36,5,
+		0,33,34,37,37,50,50,53,54,57,57,1,0,59,60,606,0,110,1,0,0,0,2,115,1,0,
+		0,0,4,119,1,0,0,0,6,123,1,0,0,0,8,133,1,0,0,0,10,149,1,0,0,0,12,152,1,
+		0,0,0,14,154,1,0,0,0,16,166,1,0,0,0,18,195,1,0,0,0,20,240,1,0,0,0,22,244,
+		1,0,0,0,24,249,1,0,0,0,26,272,1,0,0,0,28,281,1,0,0,0,30,283,1,0,0,0,32,
+		286,1,0,0,0,34,295,1,0,0,0,36,300,1,0,0,0,38,312,1,0,0,0,40,316,1,0,0,
+		0,42,318,1,0,0,0,44,320,1,0,0,0,46,330,1,0,0,0,48,332,1,0,0,0,50,340,1,
+		0,0,0,52,348,1,0,0,0,54,356,1,0,0,0,56,364,1,0,0,0,58,378,1,0,0,0,60,383,
+		1,0,0,0,62,388,1,0,0,0,64,397,1,0,0,0,66,401,1,0,0,0,68,414,1,0,0,0,70,
+		427,1,0,0,0,72,429,1,0,0,0,74,442,1,0,0,0,76,455,1,0,0,0,78,459,1,0,0,
+		0,80,474,1,0,0,0,82,480,1,0,0,0,84,496,1,0,0,0,86,502,1,0,0,0,88,518,1,
+		0,0,0,90,523,1,0,0,0,92,525,1,0,0,0,94,538,1,0,0,0,96,558,1,0,0,0,98,560,
+		1,0,0,0,100,109,3,2,1,0,101,109,3,4,2,0,102,109,3,8,4,0,103,109,3,16,8,
+		0,104,105,3,26,13,0,105,106,5,22,0,0,106,109,1,0,0,0,107,109,5,22,0,0,
+		108,100,1,0,0,0,108,101,1,0,0,0,108,102,1,0,0,0,108,103,1,0,0,0,108,104,
+		1,0,0,0,108,107,1,0,0,0,109,112,1,0,0,0,110,108,1,0,0,0,110,111,1,0,0,
+		0,111,113,1,0,0,0,112,110,1,0,0,0,113,114,5,0,0,1,114,1,1,0,0,0,115,116,
 		5,1,0,0,116,117,3,98,49,0,117,118,5,22,0,0,118,3,1,0,0,0,119,120,5,2,0,
 		0,120,121,3,98,49,0,121,122,5,22,0,0,122,5,1,0,0,0,123,124,5,43,0,0,124,
 		125,5,27,0,0,125,126,7,0,0,0,126,127,5,63,0,0,127,128,5,28,0,0,128,7,1,
@@ -4069,57 +4078,57 @@ public partial class AmethystParser : Parser {
 		388,394,3,68,34,0,389,393,3,92,46,0,390,393,3,64,32,0,391,393,3,66,33,
 		0,392,389,1,0,0,0,392,390,1,0,0,0,392,391,1,0,0,0,393,396,1,0,0,0,394,
 		392,1,0,0,0,394,395,1,0,0,0,395,63,1,0,0,0,396,394,1,0,0,0,397,398,5,27,
-		0,0,398,399,3,42,21,0,399,400,5,28,0,0,400,65,1,0,0,0,401,402,5,56,0,0,
-		402,403,5,59,0,0,403,67,1,0,0,0,404,409,3,70,35,0,405,407,5,55,0,0,406,
-		408,3,70,35,0,407,406,1,0,0,0,407,408,1,0,0,0,408,410,1,0,0,0,409,405,
-		1,0,0,0,409,410,1,0,0,0,410,414,1,0,0,0,411,412,5,55,0,0,412,414,3,70,
-		35,0,413,404,1,0,0,0,413,411,1,0,0,0,414,69,1,0,0,0,415,427,5,58,0,0,416,
-		427,3,98,49,0,417,427,5,60,0,0,418,427,5,63,0,0,419,427,3,72,36,0,420,
-		427,3,74,37,0,421,427,3,78,39,0,422,423,5,25,0,0,423,424,3,42,21,0,424,
-		425,5,26,0,0,425,427,1,0,0,0,426,415,1,0,0,0,426,416,1,0,0,0,426,417,1,
-		0,0,0,426,418,1,0,0,0,426,419,1,0,0,0,426,420,1,0,0,0,426,421,1,0,0,0,
-		426,422,1,0,0,0,427,71,1,0,0,0,428,437,5,27,0,0,429,434,3,42,21,0,430,
-		431,5,24,0,0,431,433,3,42,21,0,432,430,1,0,0,0,433,436,1,0,0,0,434,432,
-		1,0,0,0,434,435,1,0,0,0,435,438,1,0,0,0,436,434,1,0,0,0,437,429,1,0,0,
-		0,437,438,1,0,0,0,438,439,1,0,0,0,439,440,5,28,0,0,440,73,1,0,0,0,441,
-		450,5,29,0,0,442,447,3,76,38,0,443,444,5,24,0,0,444,446,3,76,38,0,445,
-		443,1,0,0,0,446,449,1,0,0,0,447,445,1,0,0,0,447,448,1,0,0,0,448,451,1,
-		0,0,0,449,447,1,0,0,0,450,442,1,0,0,0,450,451,1,0,0,0,451,452,1,0,0,0,
-		452,453,5,30,0,0,453,75,1,0,0,0,454,455,7,10,0,0,455,456,5,23,0,0,456,
-		457,3,42,21,0,457,77,1,0,0,0,458,471,5,62,0,0,459,468,5,27,0,0,460,465,
-		3,80,40,0,461,462,5,24,0,0,462,464,3,80,40,0,463,461,1,0,0,0,464,467,1,
-		0,0,0,465,463,1,0,0,0,465,466,1,0,0,0,466,469,1,0,0,0,467,465,1,0,0,0,
-		468,460,1,0,0,0,468,469,1,0,0,0,469,470,1,0,0,0,470,472,5,28,0,0,471,459,
-		1,0,0,0,471,472,1,0,0,0,472,79,1,0,0,0,473,474,5,59,0,0,474,477,5,31,0,
-		0,475,478,3,42,21,0,476,478,5,37,0,0,477,475,1,0,0,0,477,476,1,0,0,0,477,
-		478,1,0,0,0,478,81,1,0,0,0,479,488,5,25,0,0,480,485,3,84,42,0,481,482,
-		5,24,0,0,482,484,3,84,42,0,483,481,1,0,0,0,484,487,1,0,0,0,485,483,1,0,
-		0,0,485,486,1,0,0,0,486,489,1,0,0,0,487,485,1,0,0,0,488,480,1,0,0,0,488,
-		489,1,0,0,0,489,490,1,0,0,0,490,491,5,26,0,0,491,83,1,0,0,0,492,494,3,
-		90,45,0,493,492,1,0,0,0,494,497,1,0,0,0,495,493,1,0,0,0,495,496,1,0,0,
-		0,496,498,1,0,0,0,497,495,1,0,0,0,498,499,3,94,47,0,499,500,3,98,49,0,
-		500,85,1,0,0,0,501,510,5,25,0,0,502,507,3,88,44,0,503,504,5,24,0,0,504,
-		506,3,88,44,0,505,503,1,0,0,0,506,509,1,0,0,0,507,505,1,0,0,0,507,508,
-		1,0,0,0,508,511,1,0,0,0,509,507,1,0,0,0,510,502,1,0,0,0,510,511,1,0,0,
-		0,511,512,1,0,0,0,512,513,5,26,0,0,513,87,1,0,0,0,514,516,3,90,45,0,515,
-		514,1,0,0,0,516,519,1,0,0,0,517,515,1,0,0,0,517,518,1,0,0,0,518,520,1,
-		0,0,0,519,517,1,0,0,0,520,521,3,94,47,0,521,89,1,0,0,0,522,523,5,17,0,
-		0,523,91,1,0,0,0,524,533,5,25,0,0,525,530,3,42,21,0,526,527,5,24,0,0,527,
-		529,3,42,21,0,528,526,1,0,0,0,529,532,1,0,0,0,530,528,1,0,0,0,530,531,
-		1,0,0,0,531,534,1,0,0,0,532,530,1,0,0,0,533,525,1,0,0,0,533,534,1,0,0,
-		0,534,535,1,0,0,0,535,536,5,26,0,0,536,93,1,0,0,0,537,538,6,47,-1,0,538,
-		539,3,96,48,0,539,554,1,0,0,0,540,541,10,5,0,0,541,542,5,27,0,0,542,553,
-		5,28,0,0,543,544,10,4,0,0,544,545,5,29,0,0,545,553,5,30,0,0,546,547,10,
-		3,0,0,547,553,5,50,0,0,548,549,10,2,0,0,549,553,5,57,0,0,550,551,10,1,
-		0,0,551,553,3,86,43,0,552,540,1,0,0,0,552,543,1,0,0,0,552,546,1,0,0,0,
-		552,548,1,0,0,0,552,550,1,0,0,0,553,556,1,0,0,0,554,552,1,0,0,0,554,555,
-		1,0,0,0,555,95,1,0,0,0,556,554,1,0,0,0,557,558,3,98,49,0,558,97,1,0,0,
-		0,559,562,5,59,0,0,560,561,5,23,0,0,561,563,5,59,0,0,562,560,1,0,0,0,562,
-		563,1,0,0,0,563,99,1,0,0,0,69,108,110,131,133,139,147,158,166,171,175,
-		180,185,187,195,202,207,211,213,221,225,227,234,238,240,244,249,256,261,
-		267,272,279,288,293,303,314,323,330,337,345,353,361,369,378,383,392,394,
-		407,409,413,426,434,437,447,450,465,468,471,477,485,488,495,507,510,517,
-		530,533,552,554,562
+		0,0,398,399,3,42,21,0,399,400,5,28,0,0,400,65,1,0,0,0,401,403,5,56,0,0,
+		402,404,5,59,0,0,403,402,1,0,0,0,403,404,1,0,0,0,404,67,1,0,0,0,405,410,
+		3,70,35,0,406,408,5,55,0,0,407,409,3,70,35,0,408,407,1,0,0,0,408,409,1,
+		0,0,0,409,411,1,0,0,0,410,406,1,0,0,0,410,411,1,0,0,0,411,415,1,0,0,0,
+		412,413,5,55,0,0,413,415,3,70,35,0,414,405,1,0,0,0,414,412,1,0,0,0,415,
+		69,1,0,0,0,416,428,5,58,0,0,417,428,3,98,49,0,418,428,5,60,0,0,419,428,
+		5,63,0,0,420,428,3,72,36,0,421,428,3,74,37,0,422,428,3,78,39,0,423,424,
+		5,25,0,0,424,425,3,42,21,0,425,426,5,26,0,0,426,428,1,0,0,0,427,416,1,
+		0,0,0,427,417,1,0,0,0,427,418,1,0,0,0,427,419,1,0,0,0,427,420,1,0,0,0,
+		427,421,1,0,0,0,427,422,1,0,0,0,427,423,1,0,0,0,428,71,1,0,0,0,429,438,
+		5,27,0,0,430,435,3,42,21,0,431,432,5,24,0,0,432,434,3,42,21,0,433,431,
+		1,0,0,0,434,437,1,0,0,0,435,433,1,0,0,0,435,436,1,0,0,0,436,439,1,0,0,
+		0,437,435,1,0,0,0,438,430,1,0,0,0,438,439,1,0,0,0,439,440,1,0,0,0,440,
+		441,5,28,0,0,441,73,1,0,0,0,442,451,5,29,0,0,443,448,3,76,38,0,444,445,
+		5,24,0,0,445,447,3,76,38,0,446,444,1,0,0,0,447,450,1,0,0,0,448,446,1,0,
+		0,0,448,449,1,0,0,0,449,452,1,0,0,0,450,448,1,0,0,0,451,443,1,0,0,0,451,
+		452,1,0,0,0,452,453,1,0,0,0,453,454,5,30,0,0,454,75,1,0,0,0,455,456,7,
+		10,0,0,456,457,5,23,0,0,457,458,3,42,21,0,458,77,1,0,0,0,459,472,5,62,
+		0,0,460,469,5,27,0,0,461,466,3,80,40,0,462,463,5,24,0,0,463,465,3,80,40,
+		0,464,462,1,0,0,0,465,468,1,0,0,0,466,464,1,0,0,0,466,467,1,0,0,0,467,
+		470,1,0,0,0,468,466,1,0,0,0,469,461,1,0,0,0,469,470,1,0,0,0,470,471,1,
+		0,0,0,471,473,5,28,0,0,472,460,1,0,0,0,472,473,1,0,0,0,473,79,1,0,0,0,
+		474,475,5,59,0,0,475,478,5,31,0,0,476,479,3,42,21,0,477,479,5,37,0,0,478,
+		476,1,0,0,0,478,477,1,0,0,0,478,479,1,0,0,0,479,81,1,0,0,0,480,489,5,25,
+		0,0,481,486,3,84,42,0,482,483,5,24,0,0,483,485,3,84,42,0,484,482,1,0,0,
+		0,485,488,1,0,0,0,486,484,1,0,0,0,486,487,1,0,0,0,487,490,1,0,0,0,488,
+		486,1,0,0,0,489,481,1,0,0,0,489,490,1,0,0,0,490,491,1,0,0,0,491,492,5,
+		26,0,0,492,83,1,0,0,0,493,495,3,90,45,0,494,493,1,0,0,0,495,498,1,0,0,
+		0,496,494,1,0,0,0,496,497,1,0,0,0,497,499,1,0,0,0,498,496,1,0,0,0,499,
+		500,3,94,47,0,500,501,3,98,49,0,501,85,1,0,0,0,502,511,5,25,0,0,503,508,
+		3,88,44,0,504,505,5,24,0,0,505,507,3,88,44,0,506,504,1,0,0,0,507,510,1,
+		0,0,0,508,506,1,0,0,0,508,509,1,0,0,0,509,512,1,0,0,0,510,508,1,0,0,0,
+		511,503,1,0,0,0,511,512,1,0,0,0,512,513,1,0,0,0,513,514,5,26,0,0,514,87,
+		1,0,0,0,515,517,3,90,45,0,516,515,1,0,0,0,517,520,1,0,0,0,518,516,1,0,
+		0,0,518,519,1,0,0,0,519,521,1,0,0,0,520,518,1,0,0,0,521,522,3,94,47,0,
+		522,89,1,0,0,0,523,524,5,17,0,0,524,91,1,0,0,0,525,534,5,25,0,0,526,531,
+		3,42,21,0,527,528,5,24,0,0,528,530,3,42,21,0,529,527,1,0,0,0,530,533,1,
+		0,0,0,531,529,1,0,0,0,531,532,1,0,0,0,532,535,1,0,0,0,533,531,1,0,0,0,
+		534,526,1,0,0,0,534,535,1,0,0,0,535,536,1,0,0,0,536,537,5,26,0,0,537,93,
+		1,0,0,0,538,539,6,47,-1,0,539,540,3,96,48,0,540,555,1,0,0,0,541,542,10,
+		5,0,0,542,543,5,27,0,0,543,554,5,28,0,0,544,545,10,4,0,0,545,546,5,29,
+		0,0,546,554,5,30,0,0,547,548,10,3,0,0,548,554,5,50,0,0,549,550,10,2,0,
+		0,550,554,5,57,0,0,551,552,10,1,0,0,552,554,3,86,43,0,553,541,1,0,0,0,
+		553,544,1,0,0,0,553,547,1,0,0,0,553,549,1,0,0,0,553,551,1,0,0,0,554,557,
+		1,0,0,0,555,553,1,0,0,0,555,556,1,0,0,0,556,95,1,0,0,0,557,555,1,0,0,0,
+		558,559,3,98,49,0,559,97,1,0,0,0,560,563,5,59,0,0,561,562,5,23,0,0,562,
+		564,5,59,0,0,563,561,1,0,0,0,563,564,1,0,0,0,564,99,1,0,0,0,70,108,110,
+		131,133,139,147,158,166,171,175,180,185,187,195,202,207,211,213,221,225,
+		227,234,238,240,244,249,256,261,267,272,279,288,293,303,314,323,330,337,
+		345,353,361,369,378,383,392,394,403,408,410,414,427,435,438,448,451,466,
+		469,472,478,486,489,496,508,511,518,531,534,553,555,563
 	};
 
 	public static readonly ATN _ATN =

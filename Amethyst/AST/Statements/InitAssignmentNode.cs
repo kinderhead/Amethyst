@@ -15,16 +15,16 @@ namespace Amethyst.AST.Statements
         Static = 2
     }
 
-    public class InitAssignmentNode(
+    public partial class InitAssignmentNode(
         LocationRange loc,
         StorageModifiers mod,
         AbstractTypeSpecifier type,
-        string name,
+        SymbolNameNode name,
         Expression? expr) : Statement(loc)
     {
         public readonly Expression? Expression = expr;
         public readonly StorageModifiers Modifiers = mod;
-        public readonly string Name = name;
+        public readonly SymbolNameNode Name = name;
         public readonly AbstractTypeSpecifier Type = type;
 
         public override void Compile(FunctionContext ctx)
@@ -42,18 +42,19 @@ namespace Amethyst.AST.Statements
             if (Modifiers.HasFlag(StorageModifiers.Const))
             {
                 if (Expression is null || val.Value is not IConstantValue c) throw new ConstantValueError();
-                ctx.RegisterLocal(Name, c, Location);
+                Name.LSPCache = ctx.RegisterLocal(Name, c, Location);
             }
             else if (Modifiers.HasFlag(StorageModifiers.Static))
             {
                 var dest = ctx.Compiler.IR.AddGlobal($"{ctx.Decl.ID}/{GeodeBuilder.INTERNAL_PATH}/{Name}", type, Location, "static");
-                ctx.RegisterLocal(Name, dest, Location);
+                Name.LSPCache = ctx.RegisterLocal(Name, dest, Location);
                 if (Expression is not null) ((Compiler)ctx.Compiler).GlobalInitFunc.Add(new StoreInsn(dest, val));
             }
             else
             {
                 var dest = ctx.RegisterLocal(Name, type, Location);
-                ctx.Add(new StoreInsn(dest, val));
+                Name.LSPCache = dest.Symbol;
+                ctx.Add(new StoreInsn(dest.Variable, val));
             }
         }
     }

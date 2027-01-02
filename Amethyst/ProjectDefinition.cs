@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Text.RegularExpressions;
+using Amethyst.Cli.Shards;
 using Amethyst.PM;
 using Datapack.Net.Pack;
 using Datapack.Net.Utils;
@@ -41,8 +42,23 @@ namespace Amethyst
         [JsonProperty("version", Order = -1)]
         public MinecraftVersion Version = new(1, 0, 0);
 
+        [JsonIgnore]
+        public string SourceGlob => Path.Join(SourceDir, "**/*.ame");
+
         // [JsonExtensionData]
         // public Dictionary<string, JToken> ExtraProperties { get; set; } = [];
+
+        public void SetupSettings(BuildShardSettings settings)
+        {
+            // If `project.Version` is used elsewhere in the future, then assign `settings.Version` to it
+            settings.Output = Path.Join(Environment.CurrentDirectory, "build",
+                $"{Name.Replace('/', '-').Replace(':', '-')}@{settings.Version ?? Version.ToString()}.zip");
+            settings.Inputs = [SourceGlob];
+            settings.Data = DataDir;
+            settings.Description = Description;
+
+            if (settings.PackFormat == new PackFormat(0, 0)) settings.PackFormat = PackFormat;
+        }
 
         [UnconditionalSuppressMessage("Trimming",
             "IL2026:Members annotated with 'RequiresUnreferencedCodeAttribute' require dynamic access otherwise can break functionality when trimming application code",

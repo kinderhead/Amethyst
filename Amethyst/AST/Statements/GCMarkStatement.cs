@@ -7,21 +7,18 @@ using Geode.IR;
 
 namespace Amethyst.AST.Statements
 {
-	public class GCMarkStatement(LocationRange loc) : Statement(loc)
-	{
-		public override void Compile(FunctionContext ctx)
-		{
-			var self = ctx.GetVariable("this");
+    public partial class GCMarkStatement(LocationRange loc) : Statement(loc)
+    {
+        public override void Compile(FunctionContext ctx)
+        {
+            var self = ctx.GetVariable("this");
 
-			if (!self.IsTypeOrRef<StructType>(out var cls))
-			{
-				throw new InvalidTypeError(self.Type.ToString(), "object");
-			}
+            if (!self.IsTypeOrRef<StructType>(out var cls)) throw new InvalidTypeError(self.Type.ToString(), "object");
 
-			foreach (var i in cls.Properties)
-			{
-				GCHelper.Mark(ReferenceType.TryDeref(ctx.GetProperty(new(self), i.Key), ctx), ctx);
-			}
-		}
-	}
+            foreach (var i in cls.Properties)
+            {
+                GCHelper.Mark(ReferenceType.TryDeref(ctx.GetProperty(new(self), i.Key), ctx), ctx);
+            }
+        }
+    }
 }

@@ -1,4 +1,5 @@
-﻿using Amethyst.IR.Instructions;
+﻿using Amethyst.AST;
+using Amethyst.IR.Instructions;
 using Datapack.Net.Data;
 using Datapack.Net.Utils;
 using Geode;
@@ -15,16 +16,18 @@ namespace Amethyst.IR.Types
         TypeSpecifier? baseClass,
         Dictionary<string, TypeSpecifier> props,
         Dictionary<string, RawFunctionValue> methods,
-        Dictionary<string, RawFunctionValue> constructors)
-        : StructType(id, baseClass, props, methods, constructors, false)
+        Dictionary<string, RawFunctionValue> constructors,
+        StructNode? node)
+        : StructType(id, baseClass, props, methods, constructors, node, false)
 #pragma warning restore CS9107
     {
-        public static readonly EntityType Dummy = new("amethyst:dummy", null, [], [], []);
+        public static readonly EntityType Dummy = new("amethyst:dummy", null, [], [], [], null);
         public override LiteralValue DefaultValue => new(0, this);
         public override NBTType EffectiveType => NBTType.Int;
 
 #pragma warning disable IDE0028
-        public override object Clone() => new EntityType(ID, BaseClass, new(props.Select(i => new KeyValuePair<string, TypeSpecifier>(i.Key, i.Value))), Methods, Constructors);
+        public override object Clone() =>
+            new EntityType(ID, BaseClass, new(props.Select(i => new KeyValuePair<string, TypeSpecifier>(i.Key, i.Value))), Methods, Constructors, Node);
 #pragma warning restore IDE0028
         public override string ToString() => ID.ToString();
         protected override bool EqualsImpl(TypeSpecifier obj) => obj is EntityType other && other.ID == ID;

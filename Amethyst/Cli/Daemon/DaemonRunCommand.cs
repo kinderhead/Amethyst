@@ -19,7 +19,7 @@ namespace Amethyst.Cli.Daemon
         {
             var compiler = new Compiler(new CompileOptions { Inputs = [], Output = "" });
             compiler.GetCoreLib(); // Find the std path
-            return Runner.RunDatapack(settings, compiler);
+            return Runner.RunDatapack(settings, compiler.FileHandler);
         }
     }
 }

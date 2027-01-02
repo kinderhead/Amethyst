@@ -36,24 +36,29 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <Compile Remove="GeodeAddons\**" />
-        <EmbeddedResource Remove="GeodeAddons\**" />
-        <None Remove="GeodeAddons\**" />
+        <Compile Remove="GeodeAddons\**"/>
+        <EmbeddedResource Remove="GeodeAddons\**"/>
+        <None Remove="GeodeAddons\**"/>
     </ItemGroup>
 
     <ItemGroup>
-        <PackageReference Include="Antlr4.Runtime.Standard" Version="4.13.1" />
-        <PackageReference Include="Glob" Version="1.1.9" />
-        <PackageReference Include="Spectre.Console" Version="0.57.2" />
-        <PackageReference Include="Spectre.Console.Cli" Version="0.57.2" />
-        <PackageReference Include="Tmds.ExecFunction" Version="0.8.0" />
-        <PackageReference Remove="EnvDTE" />
-        <PackageReference Remove="EnvDTE" />
+        <PackageReference Include="Antlr4.Runtime.Standard" Version="4.13.1"/>
+        <PackageReference Include="EmmyLua.LanguageServer.Framework" Version="0.9.2"/>
+        <PackageReference Include="Glob" Version="1.1.9"/>
+        <PackageReference Include="Spectre.Console" Version="0.57.2"/>
+        <PackageReference Include="Spectre.Console.Cli" Version="0.57.2"/>
+        <PackageReference Include="Tmds.ExecFunction" Version="0.8.0"/>
+        <PackageReference Remove="EnvDTE"/>
+        <PackageReference Remove="EnvDTE"/>
     </ItemGroup>
 
     <ItemGroup>
-        <ProjectReference Include="..\Datapack.Net\Datapack.Net.csproj" />
-        <ProjectReference Include="..\Geode\Geode.csproj" />
+        <ProjectReference Include="..\Datapack.Net\Datapack.Net.csproj"/>
+        <ProjectReference Include="..\Geode\Geode.csproj"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\Datapack.Net.SourceGenerator\Datapack.Net.SourceGenerator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false"/>
     </ItemGroup>
 
     <ItemGroup>

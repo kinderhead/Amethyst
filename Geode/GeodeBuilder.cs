@@ -18,14 +18,18 @@ namespace Geode
         public static readonly string[] RuntimeStorageUsed = ["stack", "tmp"];
 
         public readonly ICompiler Compiler;
+
+        private readonly SortedDictionary<int, ScoreValue> constants = [];
         public readonly DP Datapack;
         public readonly IFileHandler FileHandler;
 
         public readonly List<FunctionContext> Functions = [];
+        private readonly List<MCFunction> functionsToRemove = [];
         public readonly Macroizer Macroizer;
 
         public readonly string Namespace;
         public readonly IOptions Options;
+        private readonly SortedSet<Score> registeredScores = [];
         public readonly IEntityTarget RuntimeEntity;
         public readonly NamespacedID RuntimeID;
 
@@ -33,10 +37,6 @@ namespace Geode
         public readonly List<Command> UserInitCommands = [];
 
         public readonly ThreadLocal<IUsingsHolder> UsingsHolder = new(() => null!);
-
-        private readonly SortedDictionary<int, ScoreValue> constants = [];
-        private readonly List<MCFunction> functionsToRemove = [];
-        private readonly SortedSet<Score> registeredScores = [];
 
         private bool failed;
 
@@ -59,7 +59,7 @@ namespace Geode
 
         public void AddFunctions(params IEnumerable<FunctionContext> funcs) => Functions.AddRange(funcs);
 
-        public bool Compile()
+        public bool Compile(bool skipEmit = false)
         {
             failed = false;
 
@@ -72,12 +72,15 @@ namespace Geode
             if (failed) return false;
             if (!RenderFunctions()) return false;
 
-            CleanFunctions();
-            SetupDefaultFunctions();
-            AddDataFiles();
+            if (!skipEmit)
+            {
+                CleanFunctions();
+                SetupDefaultFunctions();
+                AddDataFiles();
 
-            Datapack.Optimize();
-            Datapack.Build();
+                Datapack.Optimize();
+                Datapack.Build();
+            }
 
             return true;
         }
@@ -206,7 +209,7 @@ namespace Geode
         public StorageValue AddGlobal(NamespacedID id, TypeSpecifier type, LocationRange loc, string context = "globals")
         {
             var val = new StorageValue(new NamespacedID(id.Namespace, context), id.Path.Replace('/', '.'), type);
-            AddSymbol(new(id, loc, val));
+            AddSymbol(new(id, loc, val, false));
             return val;
         }
 
@@ -218,10 +221,10 @@ namespace Geode
             return (ctx, func);
         }
 
-        public IValue? GetGlobal(NamespacedID id) => Symbols.TryGetValue(id, out var sym) ? sym.Value : null;
-
-        public IValue? GetGlobalWalk(string baseNamespace, string name) =>
-            NamespaceWalk(baseNamespace, name, Symbols)?.Value;
+        public IValue? GetGlobal(NamespacedID id) => GetGlobalSymbol(id)?.Value;
+        public GlobalSymbol? GetGlobalSymbol(NamespacedID id) => Symbols.GetValueOrDefault(id);
+        public GlobalSymbol? GetGlobalSymbolWalk(string baseNamespace, string name) => NamespaceWalk(baseNamespace, name, Symbols);
+        public IValue? GetGlobalWalk(string baseNamespace, string name) => NamespaceWalk(baseNamespace, name, Symbols)?.Value;
 
         public IValue? GetConstructorOrNull(TypeSpecifier type)
         {

@@ -1,24 +1,31 @@
 using Amethyst.IR;
 using Amethyst.IR.Types;
+using Amethyst.LSP;
+using EmmyLua.LanguageServer.Framework.Protocol.Message.Hover;
 using Geode;
 using Geode.IR;
 using Geode.Values;
 
 namespace Amethyst.AST.Expressions
 {
-    public class VariableExpression(LocationRange loc, string name) : Expression(loc), IMethodHolder
+    public partial class VariableExpression(LocationRange loc, string name) : Expression(loc), IMethodHolder
     {
         public readonly string Name = name;
         private ValueRef? implicitThis;
+        private IGenericSymbol? lspCache;
+
+        public bool IsExplicitThis => false;
 
         public Expression? GetThis(FunctionContext ctx) => implicitThis is { } self
             ? new ValueRefExpression(Location, self)
             : null;
 
+        public void SetLSPCache(IGenericSymbol symbol) => lspCache = symbol;
+
         protected override ValueRef ExecuteImpl(FunctionContext ctx, TypeSpecifier? expected)
         {
             implicitThis = null;
-            var val = ctx.GetLocalVariableOrNull(Name);
+            IGenericSymbol? val = ctx.GetLocalSymbolOrNull(Name);
 
             if (val is null && ctx.GetLocalVariableOrNull("this") is { } self)
             {
@@ -26,7 +33,7 @@ namespace Amethyst.AST.Expressions
 
                 if (self.Type.HasProperty(Name) is not null) return GetImplicitProperty(ctx, selfRef, expected);
 
-                if (ctx.GetMethodOrNull(selfRef, Name) is { } method)
+                if (ctx.GetMethodOrNull(selfRef.Type, Name) is { } method)
                 {
                     implicitThis = selfRef;
                     return method;
@@ -35,20 +42,24 @@ namespace Amethyst.AST.Expressions
                 if (self.Type.DefaultPropertyType is not null) return GetImplicitProperty(ctx, selfRef, expected);
             }
 
-            val ??= ctx.GetVariable(Name);
+            val ??= ctx.GetSymbol(Name);
 
-            if (ctx.InForkingExecute && val is Variable v) v.ForceStack = true;
+            if (ctx.InForkingExecute && val.Value is Variable v) v.ForceStack = true;
 
-            return new(val);
+            lspCache = val;
+            return new(val.Value);
         }
 
         private ValueRef GetImplicitProperty(FunctionContext ctx, ValueRef self, TypeSpecifier? expected) =>
             // var property = ctx.GetProperty(self, Name);
             //
             // if (expected is null && property.Type is ReferenceType ptr) property = ctx.ImplicitCast(property, ptr.Inner);
-            new PropertyExpression(Location, new ValueRefExpression(Location, self), Name).Execute(ctx, expected);
+            new PropertyExpression(Location, new ValueRefExpression(Location, self), new(Location, Name)).Execute(ctx, expected);
 
         public override ValueRef ReferenceHandler(ValueRef val, ReferenceType type, FunctionContext ctx) =>
             ctx.GetVariableOrNull(Name) is not null ? base.ReferenceHandler(val, type, ctx) : val;
+
+        public override HoverResponse? OnHover() => lspCache?.GetHover();
+        public override LocationRange? OnGoto() => lspCache?.Location;
     }
 }

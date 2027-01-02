@@ -10,7 +10,7 @@ namespace Geode
         RawFunctionValue Get(TypeArray types);
     }
 
-    public interface IFunctionLike : IMinimalFunction
+    public interface IFunctionLike : IMinimalFunction, ILocatableValue
     {
         FunctionType FuncType { get; }
 

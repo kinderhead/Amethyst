@@ -15,7 +15,7 @@ namespace Amethyst.AST.Expressions
         Modulus = ScoreOperation.Mod
     }
 
-    public class AssignmentExpression(LocationRange loc, Expression dest, AssignmentType type, Expression expr) : Expression(loc)
+    public partial class AssignmentExpression(LocationRange loc, Expression dest, AssignmentType type, Expression expr) : Expression(loc)
     {
         public readonly Expression Dest = dest;
         public readonly Expression Expression = expr;

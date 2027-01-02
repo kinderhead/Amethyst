@@ -6,7 +6,7 @@ using Geode.Values;
 
 namespace Amethyst.AST.Expressions
 {
-    public class LiteralExpression(LocationRange loc, NBTValue val) : Expression(loc)
+    public partial class LiteralExpression(LocationRange loc, NBTValue val) : Expression(loc)
     {
         public readonly NBTValue Value = val;
 

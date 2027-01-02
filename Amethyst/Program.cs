@@ -15,13 +15,8 @@ namespace Amethyst
         private static int Main(string[] args)
         {
             if (ExecFunction.IsExecFunctionCommand(args)) return ExecFunction.Program.Main(args);
-
-#if DEBUG
-            Console.Clear(); // Thanks Visual Studio for being sad
-#endif
-
-            AnsiConsole.MarkupLine(
-                "[yellow]Amethyst is currently in development. Report issues at [aqua underline]https://github.com/kinderhead/Amethyst/issues[/].[/]\n");
+            if (args is not ["lsp", ..])
+                AnsiConsole.MarkupLine("[yellow]Amethyst is currently in development. Report issues at [aqua underline]https://github.com/kinderhead/Amethyst/issues[/].[/]\n");
 
 #pragma warning disable IL3050
             var app = new CommandApp();
@@ -124,6 +119,9 @@ namespace Amethyst
                       .WithDescription("Run the Amethyst runtime Minecraft server without a timeout.")
                       .WithExample("daemon")
                       .WithExample("daemon", "-c", "\"op steve\"");
+
+                config.AddCommand<LSPCommand>("lsp")
+                      .IsHidden();
             });
 
             return app.Run(args);

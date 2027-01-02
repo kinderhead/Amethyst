@@ -35,8 +35,7 @@ namespace Datapack.Net.SourceGenerator
 
                             if (attribute.ContainingType.ToDisplayString() == "Datapack.Net.CubeLib.ProjectAttribute")
                             {
-                                if (ctx.SemanticModel.GetDeclaredSymbol(cls) is not INamedTypeSymbol clsSymbol)
-                                    return null;
+                                if (ctx.SemanticModel.GetDeclaredSymbol(cls) is not INamedTypeSymbol clsSymbol) return null;
 
                                 List<MCFunction> funcs = [];
                                 foreach (var sym in clsSymbol.GetMembers())
@@ -47,8 +46,7 @@ namespace Datapack.Net.SourceGenerator
                                         funcs.Add(Utils.GetMCFunction(method));
                                 }
 
-                                return new Project(clsSymbol.Name, clsSymbol.ContainingNamespace.ToDisplayString(),
-                                    funcs);
+                                return new Project(clsSymbol.Name, clsSymbol.ContainingNamespace.ToDisplayString(), funcs);
                             }
                         }
                     }
