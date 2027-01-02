@@ -14,9 +14,13 @@ namespace Amethyst.AST.Expressions
         private ValueRef? implicitThis;
         private IGenericSymbol? lspCache;
 
+        public bool IsExplicitThis => false;
+
         public Expression? GetThis(FunctionContext ctx) => implicitThis is { } self
             ? new ValueRefExpression(Location, self)
             : null;
+
+        public void SetLSPCache(IGenericSymbol symbol) => lspCache = symbol;
 
         protected override ValueRef ExecuteImpl(FunctionContext ctx, TypeSpecifier? expected)
         {
@@ -50,7 +54,7 @@ namespace Amethyst.AST.Expressions
             // var property = ctx.GetProperty(self, Name);
             //
             // if (expected is null && property.Type is ReferenceType ptr) property = ctx.ImplicitCast(property, ptr.Inner);
-            new PropertyExpression(Location, new ValueRefExpression(Location, self), Name).Execute(ctx, expected);
+            new PropertyExpression(Location, new ValueRefExpression(Location, self), new(Location, Name)).Execute(ctx, expected);
 
         public override ValueRef ReferenceHandler(ValueRef val, ReferenceType type, FunctionContext ctx) =>
             ctx.GetVariableOrNull(Name) is not null ? base.ReferenceHandler(val, type, ctx) : val;

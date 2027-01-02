@@ -11,8 +11,8 @@ namespace Geode.Values
 {
     public class RawFunctionValue(NamespacedID id, FunctionType type, LocationRange loc) : LiteralValue(new NBTString(id.ToString()), type), IFunctionLike
     {
-        public readonly NamespacedID ID = id;
-        public readonly LocationRange Location = loc;
+        public NamespacedID ID => id;
+        public LocationRange Location => loc;
         public FunctionType FuncType => (FunctionType)Type;
         public virtual IFunctionLike CloneWithType(FunctionType type) => new RawFunctionValue(ID, type, Location);
 

@@ -60,7 +60,7 @@ namespace Amethyst.AST
                             init.expression() is null ? null : Visit(init.expression())));
                         break;
                     case AmethystParser.StructDeclContext type:
-                        root.RootChildren.Add((IRootChild)Visit(type));
+                        root.RootChildren.Add((RootChild)Visit(type));
                         break;
                     case AmethystParser.UsingStatementContext usings:
                     {
@@ -134,12 +134,9 @@ namespace Amethyst.AST
         {
             if (!ShouldCompile(context.conditionalComp())) return new NullFunction();
 
-            var props = new Dictionary<string, AbstractTypeSpecifier>();
-
-            foreach (var i in context.declaration())
-            {
-                if (ShouldCompile(i.conditionalComp())) props[i.RawIdentifier().GetText()] = Visit(i.type());
-            }
+            var props = context.declaration()
+                               .Where(i => ShouldCompile(i.conditionalComp()))
+                               .Select(i => new StructPropertyNode(Loc(i), i.RawIdentifier().GetText(), Visit(i.type()))).ToList();
 
             var id = IdentifierToID(Visit(context.id()));
             var oldSID = currentStructID;
@@ -428,7 +425,8 @@ namespace Amethyst.AST
                 {
                     AmethystParser.ExpressionListContext call => new CallExpression(Loc(call), node, Visit(call)),
                     AmethystParser.IndexExpressionContext ind => new IndexExpression(Loc(ind), node, Visit(ind.expression())),
-                    AmethystParser.PropertyExpressionContext prop => new PropertyExpression(Loc(prop), node, prop.RawIdentifier()?.GetText() ?? ""),
+                    AmethystParser.PropertyExpressionContext prop =>
+                        new PropertyExpression(Loc(prop), node, new(prop.RawIdentifier() is { } id ? Loc(id) : LocationRange.None, prop.RawIdentifier()?.GetText() ?? "")),
                     _ => throw new NotImplementedException()
                 };
             }
@@ -526,6 +524,7 @@ namespace Amethyst.AST
         public static string Visit(AmethystParser.IdContext context) => context.GetText();
 
         public LocationRange Loc(ParserRuleContext ctx) => LocOffset(LocationUtils.From(Filename, ctx));
+        public LocationRange Loc(ITerminalNode node) => LocOffset(LocationUtils.From(Filename, node));
 
         public virtual Location LocOffset(Location loc) => loc;
         public LocationRange LocOffset(LocationRange loc) => new(LocOffset(loc.Start), LocOffset(loc.End));

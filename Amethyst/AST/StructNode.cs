@@ -21,14 +21,20 @@ namespace Amethyst.AST
         Entity
     }
 
+    public partial class StructPropertyNode(LocationRange loc, string name, AbstractTypeSpecifier type) : Node(loc)
+    {
+        public readonly string Name = name;
+        public readonly AbstractTypeSpecifier Type = type;
+    }
+
     public partial class StructNode(
         ContainerType type,
         LocationRange loc,
         NamespacedID id,
         AbstractTypeSpecifier? baseClass,
-        Dictionary<string, AbstractTypeSpecifier> props,
+        List<StructPropertyNode> props,
         List<MethodNode> methods,
-        bool declared) : Node(loc), IRootChild
+        bool declared) : RootChild(loc)
     {
         public static readonly ReadOnlySet<string> ReservedProperties = [StructType.TYPE_ID_PROPERTY];
         public readonly AbstractTypeSpecifier? BaseClass = baseClass;
@@ -38,19 +44,17 @@ namespace Amethyst.AST
 
         private readonly Dictionary<string, RawFunctionValue> methods = [];
         public readonly List<MethodNode> Methods = methods;
-        public readonly Dictionary<string, AbstractTypeSpecifier> Properties = props;
+        public readonly List<StructPropertyNode> Properties = props;
         private readonly Dictionary<string, TypeSpecifier> props = [];
         public readonly ContainerType Type = type;
         private StructType? selfType;
 
-        public IGenericSymbol? Symbol => null;
+        public override IGenericSymbol? Symbol => null;
+        public override NamespacedID? Provides => ID;
 
-        public NamespacedID? Provides => ID;
-        public bool Export { get; set; } = true;
+        public override IEnumerable<NamespacedID> GetTypeDependencies(Compiler ctx) => BaseClass is not null ? BaseClass.SoftResolve(ctx, ID.ContainingFolder) : [];
 
-        public IEnumerable<NamespacedID> GetTypeDependencies(Compiler ctx) => BaseClass is not null ? BaseClass.SoftResolve(ctx, ID.ContainingFolder) : [];
-
-        public void Process(Compiler ctx, RootNode root)
+        public override void Process(Compiler ctx, RootNode root)
         {
             if (selfType is not null) throw new InvalidOperationException("Called first pass twice");
 
@@ -61,8 +65,8 @@ namespace Amethyst.AST
 
             selfType = Type switch
             {
-                ContainerType.Struct or ContainerType.Class => new StructType(ID, baseClass, props, methods, constructors, Type == ContainerType.Class),
-                ContainerType.Entity => new EntityType(ID, baseClass, props, methods, constructors),
+                ContainerType.Struct or ContainerType.Class => new StructType(ID, baseClass, props, methods, constructors, this, Type == ContainerType.Class),
+                ContainerType.Entity => new EntityType(ID, baseClass, props, methods, constructors, this),
                 _ => throw new NotImplementedException()
             };
 
@@ -74,17 +78,17 @@ namespace Amethyst.AST
             else ctx.TypeHandler.Register((GlobalTypeSymbol)new(ID, Location, selfType));
         }
 
-        public void SecondPass(Compiler ctx, RootNode root)
+        public override void SecondPass(Compiler ctx, RootNode root)
         {
-            if (selfType is null) throw new InvalidOperationException("Called second pass before first pass");
+            if (selfType is null) return; // throw new InvalidOperationException("Called second pass before first pass");
 
-            foreach (var (k, v) in Properties)
+            foreach (var i in Properties)
             {
-                props[k] = v.Resolve(ctx, ID.ContainingFolder);
-                RecursePropertyType(ctx, props[k], selfType);
+                props[i.Name] = i.Type.Resolve(ctx, ID.ContainingFolder);
+                RecursePropertyType(ctx, props[i.Name], selfType);
 
-                if (Type != ContainerType.Class && props[k] is ReferenceType && props[k] is not WeakReferenceType) throw new ReferencePropertyError(k);
-                if (ReservedProperties.Contains(k)) throw new ReservedNameError(k);
+                if (Type != ContainerType.Class && props[i.Name] is ReferenceType && props[i.Name] is not WeakReferenceType) throw new ReferencePropertyError(i.Name);
+                if (ReservedProperties.Contains(i.Name)) throw new ReservedNameError(i.Name);
             }
 
             ConstructorNode? constructor = null;
@@ -138,7 +142,7 @@ namespace Amethyst.AST
             if (Type == ContainerType.Class && !Declared) GenerateMetaMethods(ctx, root, methods);
         }
 
-        public void GenDeclaration(StringBuilder builder, Compiler ctx)
+        public override void GenDeclaration(StringBuilder builder, Compiler ctx)
         {
             builder.Append($"{Type switch
             {
@@ -154,9 +158,9 @@ namespace Amethyst.AST
             builder.Append(" {");
             builder.AppendLine();
 
-            foreach (var (name, type) in Properties)
+            foreach (var i in Properties)
             {
-                builder.AppendLine($"    {type.Resolve(ctx, ID.ContainingFolder)} {name};");
+                builder.AppendLine($"    {i.Type.Resolve(ctx, ID.ContainingFolder)} {i.Name};");
             }
 
             foreach (var i in Methods)

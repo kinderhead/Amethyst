@@ -53,25 +53,35 @@ namespace Amethyst.IR
                 switch (global)
                 {
                     case IFunctionLike { FuncType.Parameters.Length: >= 1 } func:
-                    {
-                        // With references
-                        var genericFunc = func.CloneWithType(func.FuncType.ApplyGenericWithParams([new ReferenceType(effectiveMethodType)]));
-                        var firstArgType = genericFunc.FuncType.Parameters[0].Type;
-
-                        if (firstArgType is ReferenceType r2 && effectiveMethodType.Implements(r2.Inner)) return new(genericFunc);
-
-                        // Without references
-                        genericFunc = func.CloneWithType(func.FuncType.ApplyGenericWithParams([effectiveMethodType]));
-                        firstArgType = genericFunc.FuncType.Parameters[0].Type;
-
-                        if (effectiveMethodType.Implements(firstArgType)) return new(genericFunc);
+                        return FunctionContext.TryMethodConvert(func, effectiveMethodType);
+                    case OverloadedFunctionValue overload:
+                        foreach (var i in overload.GetAll())
+                        {
+                            // Don't return the picked function because it would hide the overloads
+                            if (FunctionContext.TryMethodConvert(i, effectiveMethodType) is not null) return new(overload);
+                        }
 
                         break;
-                    }
-                    case OverloadedFunctionValue:
-                        return new(global);
                 }
 
+                return null;
+            }
+
+            private static ValueRef? TryMethodConvert(IFunctionLike func, TypeSpecifier effectiveMethodType)
+            {
+                if (func.FuncType.Parameters.Length == 0) return null;
+
+                // With references
+                var genericFunc = func.CloneWithType(func.FuncType.ApplyGenericWithParams([new ReferenceType(effectiveMethodType)]));
+                var firstArgType = genericFunc.FuncType.Parameters[0].Type;
+
+                if (firstArgType is ReferenceType r2 && effectiveMethodType.Implements(r2.Inner)) return new(genericFunc);
+
+                // Without references
+                genericFunc = func.CloneWithType(func.FuncType.ApplyGenericWithParams([effectiveMethodType]));
+                firstArgType = genericFunc.FuncType.Parameters[0].Type;
+
+                if (effectiveMethodType.Implements(firstArgType)) return new(genericFunc);
                 return null;
             }
         }

@@ -3,7 +3,6 @@ using EmmyLua.LanguageServer.Framework.Protocol.Message.Completion;
 using EmmyLua.LanguageServer.Framework.Protocol.Message.Hover;
 using EmmyLua.LanguageServer.Framework.Protocol.Model.Kind;
 using Geode;
-using Geode.IR;
 using Geode.Types;
 
 namespace Amethyst.LSP
@@ -12,7 +11,11 @@ namespace Amethyst.LSP
     {
         extension(IGenericSymbol sym)
         {
-            public HoverResponse GetHover() => LSPUtils.GenericHover($"{sym.Value.Type} {sym.Name}");
+            public HoverResponse GetHover()
+            {
+                if (sym.Value.Type is FunctionType func) return LSPUtils.GenericHover(func.ToString(sym.Name, true));
+                return LSPUtils.GenericHover($"{sym.Value.Type} {sym.Name}");
+            }
 
             public CompletionItem GetCompletion()
             {
@@ -22,17 +25,13 @@ namespace Amethyst.LSP
                     _ => CompletionItemKind.Variable
                 };
 
-                return sym switch
+                return new()
                 {
-                    LocalSymbol or GlobalSymbol => new()
-                    {
-                        Label = sym.Name,
-                        Detail = $"{sym.Value.Type} {sym.Name}",
-                        Kind = kind,
-                        InsertTextFormat = kind == CompletionItemKind.Function ? InsertTextFormat.Snippet : null,
-                        InsertText = kind == CompletionItemKind.Function ? $"{sym.Name}($0)" : null
-                    },
-                    _ => throw new NotImplementedException()
+                    Label = sym.Name,
+                    Detail = $"{sym.Value.Type} {sym.Name}",
+                    Kind = kind,
+                    InsertTextFormat = kind == CompletionItemKind.Function ? InsertTextFormat.Snippet : null,
+                    InsertText = kind == CompletionItemKind.Function ? $"{sym.Name}($0)" : null
                 };
             }
         }
@@ -56,6 +55,8 @@ namespace Amethyst.LSP
                     }
                 };
             }
+
+            public HoverResponse GetHover() => LSPUtils.GenericHover(sym.ID.ToString());
         }
     }
 }

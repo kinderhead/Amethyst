@@ -17,13 +17,13 @@ namespace Amethyst.IR
     {
         public readonly Compiler Compiler = compiler;
 
-        private readonly Dictionary<NamespacedID, IRootChild> softTypes = [];
+        private readonly Dictionary<NamespacedID, RootChild> softTypes = [];
         private readonly Dictionary<NamespacedID, StructType> typeInfo = [];
         private readonly Dictionary<NamespacedID, GlobalTypeSymbol> types = [];
 
         public GlobalTypeSymbol this[NamespacedID id] => types[id];
 
-        public void RegisterSoftType(IRootChild node)
+        public void RegisterSoftType(RootChild node)
         {
             if (node.Provides is not { } id) return;
             if (softTypes.TryGetValue(id, out var old)) throw new RedefinedSymbolError(id.ToString(), old.Location);
@@ -49,18 +49,20 @@ namespace Amethyst.IR
             types.Remove(id);
         }
 
-        public TypeSpecifier Find(string baseNamespace, string type)
+        public TypeSpecifier Find(string baseNamespace, string type) => FindSymbol(baseNamespace, type).Type;
+
+        public GlobalTypeSymbol FindSymbol(string baseNamespace, string type)
         {
             if (type.Contains(':'))
             {
-                if (types.TryGetValue(type, out var ret)) return ret.Type;
+                if (types.TryGetValue(type, out var ret)) return ret;
             }
-            else if (GeodeBuilder.NamespaceWalk(baseNamespace, type, types) is { } sym) return sym.Type;
+            else if (GeodeBuilder.NamespaceWalk(baseNamespace, type, types) is { } sym) return sym;
             else
             {
                 foreach (var i in Compiler.IR.UsingsHolder.Value?.Usings ?? [])
                 {
-                    if (types.TryGetValue($"{i.Name}{type}", out var us)) return us.Type;
+                    if (types.TryGetValue($"{i.Name}{type}", out var us)) return us;
                 }
             }
 
@@ -116,7 +118,7 @@ namespace Amethyst.IR
 
             if (graph.Compute(Compiler)) errored = true;
 
-            HashSet<IRootChild> processed = [];
+            HashSet<RootChild> processed = [];
             foreach (var i in graph.Roots)
             {
                 RecurseTypes(i, processed, ref errored);
@@ -148,7 +150,7 @@ namespace Amethyst.IR
             return !errored;
         }
 
-        private void RecurseTypes(TypeGraphNode node, HashSet<IRootChild> processed, ref bool errored)
+        private void RecurseTypes(TypeGraphNode node, HashSet<RootChild> processed, ref bool errored)
         {
             if (!processed.Add(node.Child))
             {

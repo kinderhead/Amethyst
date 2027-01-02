@@ -5,31 +5,26 @@ using Geode.IR.Instructions;
 
 namespace Amethyst.AST.Statements
 {
-    public partial class GlobalVariableNode(LocationRange loc, AbstractTypeSpecifier type, NamespacedID name, Expression? expr) : Node(loc), IRootChild
+    public partial class GlobalVariableNode(LocationRange loc, AbstractTypeSpecifier type, NamespacedID name, Expression? expr) : RootChild(loc)
     {
         public readonly Expression? Expression = expr;
         public readonly NamespacedID Name = name;
         public readonly AbstractTypeSpecifier Type = type;
 
-        public IGenericSymbol? Symbol { get; private set; }
+        private IGenericSymbol? symbol;
+        public override IGenericSymbol? Symbol => symbol;
+        public override NamespacedID? Provides => null;
 
-        public NamespacedID? Provides => null;
-        public bool Export { get; set; } = true;
+        public override IEnumerable<NamespacedID> GetTypeDependencies(Compiler ctx) => Type.SoftResolve(ctx, Name.ContainingFolder);
 
-        public IEnumerable<NamespacedID> GetTypeDependencies(Compiler ctx) => Type.SoftResolve(ctx, Name.ContainingFolder);
-
-        public void Process(Compiler ctx, RootNode root)
+        public override void Process(Compiler ctx, RootNode root)
         {
             var val = ctx.IR.AddGlobal(Name, ComputeType(ctx), Location);
-            Symbol = ctx.IR.GetGlobalSymbol(Name);
+            symbol = ctx.IR.GetGlobalSymbol(Name);
             if (Expression is not null) ctx.GlobalInitFunc.Add(new StoreInsn(val, Expression.Execute(ctx.GlobalInitFunc, val.Type)));
         }
 
-        public void SecondPass(Compiler ctx, RootNode root)
-        {
-        }
-
-        public void GenDeclaration(StringBuilder builder, Compiler ctx)
+        public override void GenDeclaration(StringBuilder builder, Compiler ctx)
         {
             builder.AppendLine($"{ComputeType(ctx)} {Name};");
         }

@@ -10,7 +10,6 @@ using Geode.Types;
 using Geode.Util;
 using Geode.Util.Algorithm;
 using Geode.Values;
-using JetBrains.Annotations;
 using Spectre.Console;
 
 namespace Geode.IR
@@ -599,5 +598,5 @@ namespace Geode.IR
         }
     }
 
-    public record LocalSymbol([UsedImplicitly] string Name, IValue Value, LocationRange Location, bool Hidden) : IGenericSymbol;
+    public record LocalSymbol(string Name, IValue Value, LocationRange Location, bool Hidden) : IGenericSymbol;
 }

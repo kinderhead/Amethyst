@@ -33,8 +33,8 @@ namespace Geode.Types
         ];
 
         public readonly FunctionModifiers Modifiers = modifiers;
-        public readonly TypeArray ParameterTypes = new([.. parameters.Select(i => i.Type)]);
         public readonly ImmutableArray<Parameter> Parameters = [.. parameters];
+        public readonly TypeArray ParameterTypes = new([.. parameters.Select(i => i.Type)]);
         public readonly TypeSpecifier ReturnType = returnType;
 
         public override IEnumerable<TypeSpecifier> Subtypes => [.. Parameters.Select(i => i.Type), ReturnType];
@@ -53,9 +53,7 @@ namespace Geode.Types
             for (var i = 0; i < Parameters.Length; i++)
             {
                 if (args.Length > i)
-                {
                     newArgs[i] = new(Parameters[i].Modifiers, Parameters[i].Type.ApplyGeneric(args[i]), Parameters[i].Name);
-                }
                 else newArgs[i] = Parameters[i];
             }
 
@@ -71,16 +69,19 @@ namespace Geode.Types
                                                                               .All(i => i.First.Type == i.Second.Type && i.First.Modifiers == i.Second.Modifiers);
 
         public override string ToString() => $"{ReturnType}{ParamsToString()}";
-        public string ToString(string name, bool includeParamNames = false) => $"{Modifiers.Render()}{ReturnType} {name}{ParamsToString(includeParamNames)}";
 
-        public string ParamsToString(bool includeParamNames = false) => $"({string.Join(", ", Parameters.Select(p => {
-            return p.Modifiers switch
-            {
-                ParameterModifiers.None => $"{p.Type}",
-                ParameterModifiers.Macro => $"macro {p.Type}",
-                _ => throw new InvalidOperationException()
-            } + (includeParamNames ? " " + p.Name : "");
-        }))})";
+        public string ToString(string name, bool includeParamNames = false, bool skipFirst = false) =>
+            $"{Modifiers.Render()}{ReturnType} {name}{ParamsToString(includeParamNames, skipFirst)}";
+
+        public string ParamsToString(bool includeParamNames = false, bool skipFirst = false) =>
+            $"({string.Join(", ", (skipFirst ? Parameters.Skip(1) : Parameters).Select(p => {
+                return p.Modifiers switch
+                {
+                    ParameterModifiers.None => $"{p.Type}",
+                    ParameterModifiers.Macro => $"macro {p.Type}",
+                    _ => throw new InvalidOperationException()
+                } + (includeParamNames ? " " + p.Name : "");
+            }))})";
 
         public override object Clone() => new FunctionType(Modifiers, (TypeSpecifier)ReturnType.Clone(), Parameters.Select(i => i with { Type = (TypeSpecifier)i.Type.Clone() }));
     }

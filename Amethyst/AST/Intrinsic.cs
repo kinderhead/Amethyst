@@ -15,6 +15,7 @@ namespace Amethyst.AST
         public NamespacedID ID => id;
 
         public FunctionType FuncType => (FunctionType)Type;
+        public LocationRange Location => LocationRange.None;
 
         public abstract IFunctionLike CloneWithType(FunctionType type);
 

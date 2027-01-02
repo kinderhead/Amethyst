@@ -7,7 +7,7 @@ namespace Amethyst.AST
     {
         private readonly Dictionary<NamespacedID, TypeGraphNode> providers = [];
 
-        public void Add(IRootChild child, RootNode root)
+        public void Add(RootChild child, RootNode root)
         {
             var node = new TypeGraphNode(child, root);
             Add(node);
@@ -34,9 +34,9 @@ namespace Amethyst.AST
         }
     }
 
-    public class TypeGraphNode(IRootChild child, RootNode root) : GraphNode<TypeGraphNode>
+    public class TypeGraphNode(RootChild child, RootNode root) : GraphNode<TypeGraphNode>
     {
-        public readonly IRootChild Child = child;
+        public readonly RootChild Child = child;
         public readonly RootNode Root = root;
     }
 }

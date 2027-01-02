@@ -437,11 +437,11 @@ namespace Amethyst
             return false;
         }
 
-        public Node? GetNodeAtLocation(Location loc, IEnumerable<Type>? exclusion = null) => GetNodeAtLocation<Node>(loc, exclusion);
+        public Node? GetNodeAtLocation(Location loc) => GetNodeAtLocation<Node>(loc);
 
-        public T? GetNodeAtLocation<T>(Location loc, IEnumerable<Type>? exclusion = null) where T : Node
+        public T? GetNodeAtLocation<T>(Location loc) where T : Node
         {
-            if (Roots.TryGetValue(loc.File, out var root)) return root.GetNodeAtLocation<T>(loc, exclusion);
+            if (Roots.TryGetValue(loc.File, out var root)) return root.GetNodeAtLocation<T>(loc);
             return null;
         }
 

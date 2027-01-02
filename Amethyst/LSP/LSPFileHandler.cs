@@ -31,6 +31,7 @@ namespace Amethyst.LSP
         }
 
         public string UriToPath(DocumentUri document) => Path.GetRelativePath(ShardRoot, document.FileSystemPath);
+        public DocumentUri PathToUri(string path) => new(new(Path.GetFullPath(Path.Join(ShardRoot, path))));
 
         public override void LoadFile(string path, string file, bool export)
         {

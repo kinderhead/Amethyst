@@ -83,6 +83,12 @@ namespace Amethyst.IR.Types
             return recursive == TryDerefRecursive.Full ? TryDeref(ret, ctx, recursive) : ret;
         }
 
+        public static TypeSpecifier TryDeref(TypeSpecifier src, TryDerefRecursive recursive = TryDerefRecursive.None)
+        {
+            if ((recursive == TryDerefRecursive.ExceptObject && src is ReferenceType { Inner: StructType }) || src is not ReferenceType r) return src;
+            return recursive == TryDerefRecursive.Full ? TryDeref(r.Inner, recursive) : r.Inner;
+        }
+
         public override string ToString()
         {
             if (Inner is StructType { IsClass: true } s) return s.ToString();

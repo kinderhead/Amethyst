@@ -1,6 +1,7 @@
 ﻿using System.Diagnostics;
 using System.Numerics;
 using Amethyst.Errors;
+using Amethyst.IR;
 using Amethyst.IR.Types;
 using Amethyst.LSP;
 using Datapack.Net.Utils;
@@ -49,16 +50,22 @@ namespace Amethyst.AST
     public partial class SimpleAbstractTypeSpecifier(LocationRange loc, string type) : AbstractTypeSpecifier(loc)
     {
         public readonly string Type = type;
+        private GlobalTypeSymbol? lspCache;
 
         public override bool Equals(AbstractTypeSpecifier? other) => other is SimpleAbstractTypeSpecifier t && t.Type == Type;
 
         protected override TypeSpecifier ResolveImpl(Compiler ctx, string baseNamespace, bool allowAuto = false)
         {
-            return Type switch
+            switch (Type)
             {
-                "var" => allowAuto ? new VarType() : throw new InvalidTypeError(Type),
-                _ => ctx.TypeHandler.Find(baseNamespace, Type)
-            };
+                case "var":
+                    return allowAuto ? new VarType() : throw new InvalidTypeError(Type);
+                default:
+                {
+                    lspCache = ctx.TypeHandler.FindSymbol(baseNamespace, Type);
+                    return lspCache.Type;
+                }
+            }
         }
 
         public override IEnumerable<NamespacedID> SoftResolve(Compiler ctx, string baseNamespace, bool allowAuto = false)
@@ -69,6 +76,9 @@ namespace Amethyst.AST
                 _ => [ctx.TypeHandler.FindSoft(baseNamespace, Type)]
             };
         }
+
+        public override LocationRange? OnGoto() => lspCache?.Location;
+        public override HoverResponse? OnHover() => lspCache?.GetHover();
 
         public override int GetHashCode() => HashCode.Combine(Type, GetType());
         public override string ToString() => Type;

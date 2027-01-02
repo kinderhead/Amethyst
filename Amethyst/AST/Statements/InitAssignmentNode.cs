@@ -1,6 +1,4 @@
 ﻿using Amethyst.Errors;
-using Amethyst.LSP;
-using EmmyLua.LanguageServer.Framework.Protocol.Message.Hover;
 using Geode;
 using Geode.IR;
 using Geode.IR.Instructions;
@@ -17,25 +15,16 @@ namespace Amethyst.AST.Statements
         Static = 2
     }
 
-    public partial class InitAssignmentNameNode(LocationRange loc, string name) : Node(loc)
-    {
-        public readonly string Name = name;
-        public LocalSymbol? LSPCache;
-        public override HoverResponse? OnHover() => LSPCache?.GetHover();
-
-        public static implicit operator string(InitAssignmentNameNode node) => node.Name;
-    }
-
     public partial class InitAssignmentNode(
         LocationRange loc,
         StorageModifiers mod,
         AbstractTypeSpecifier type,
-        InitAssignmentNameNode name,
+        SymbolNameNode name,
         Expression? expr) : Statement(loc)
     {
         public readonly Expression? Expression = expr;
         public readonly StorageModifiers Modifiers = mod;
-        public readonly InitAssignmentNameNode Name = name;
+        public readonly SymbolNameNode Name = name;
         public readonly AbstractTypeSpecifier Type = type;
 
         public override void Compile(FunctionContext ctx)

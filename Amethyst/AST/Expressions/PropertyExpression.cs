@@ -5,18 +5,23 @@ using EmmyLua.LanguageServer.Framework.Protocol.Model.Kind;
 using Geode;
 using Geode.IR;
 using Geode.Types;
+using Geode.Values;
 
 namespace Amethyst.AST.Expressions
 {
-    public partial class PropertyExpression(LocationRange loc, Expression expression, string prop) : Expression(loc), IMethodHolder
+    public partial class PropertyExpression(LocationRange loc, Expression expression, SymbolNameNode prop) : Expression(loc), IMethodHolder
     {
         public readonly Expression Expression = expression;
-        public readonly string Property = prop;
+        public readonly SymbolNameNode Property = prop;
 
         private ValueRef? expr;
         private FunctionContext? lspCache;
+        public override bool BoundsExtendsPastLocation => true;
 
+        public bool IsExplicitThis => true;
         public Expression GetThis(FunctionContext ctx) => new ValueRefExpression(Expression.Location, GetExpr(ctx));
+        public void SetLSPCache(IGenericSymbol symbol) => Property.LSPCache = symbol;
+
         private ValueRef GetExpr(FunctionContext ctx) => expr ??= Expression.Execute(ctx, new VarType());
 
         protected override ValueRef ExecuteImpl(FunctionContext ctx, TypeSpecifier? expected)
@@ -29,6 +34,12 @@ namespace Amethyst.AST.Expressions
             var ret = ctx.GetProperty(val, Property);
 
             if (expected is null && ret.Type is ReferenceType ptr) ret = ctx.ImplicitCast(ret, ptr.Inner);
+
+            if (ReferenceType.TryDeref(val.Type, TryDerefRecursive.Full) is StructType t)
+                Property.LSPCache = t.GetPropertySymbol(Property.Name, new LiteralValue(Property.Name, ret.Type));
+
+            // Might as well keep this
+            if (Property.LSPCache is null && ret.Value is ILocatableValue func) Property.LSPCache = new GlobalSymbol(func.ID, func.Location, func, false);
 
             return ret;
         }
@@ -51,7 +62,7 @@ namespace Amethyst.AST.Expressions
                 {
                     Label = i.Name,
                     Kind = CompletionItemKind.Method,
-                    Detail = i.Value.Type is FunctionType t ? t.ToString(i.Name, true) : $"{i.Name} {i.Value.Type}",
+                    Detail = i.Value.Type is FunctionType t ? t.ToString(i.Name, true, true) : $"{i.Name} {i.Value.Type}",
                     InsertTextFormat = InsertTextFormat.Snippet,
                     InsertText = $"{i.Name}($0)"
                 })

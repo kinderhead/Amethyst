@@ -12,8 +12,8 @@ namespace Amethyst.IR
 {
     public class OverloadedFunctionValue(NamespacedID id) : StorableValue(FunctionType.VoidFunc), IMinimalFunction
     {
-        public readonly NamespacedID ID = id;
         private readonly Dictionary<TypeArray, RawFunctionValue> funcs = [];
+        public readonly NamespacedID ID = id;
 
         public ValueRef CallBehavior(FunctionContext ctx, params ValueRef[] args) => Get(args).CallBehavior(ctx, args);
 
@@ -31,6 +31,8 @@ namespace Amethyst.IR
 
             return this;
         }
+
+        public IEnumerable<RawFunctionValue> GetAll() => funcs.Values;
 
         public RawFunctionValue[] GetAll(ValueRef[] args)
         {
@@ -73,7 +75,7 @@ namespace Amethyst.IR
             return option;
         }
 
-        public RawFunctionValue? IsOne() => funcs.Count == 1 ? funcs.Values.First() : null;
-        public override IValue AsStoreable() => IsOne() ?? throw new AmbiguousOverloadError(ID);
+        public RawFunctionValue? AsOne() => funcs.Count == 1 ? funcs.Values.First() : null;
+        public override IValue AsStoreable() => AsOne() ?? throw new AmbiguousOverloadError(ID);
     }
 }

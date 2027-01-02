@@ -1,4 +1,5 @@
 ﻿using System.Collections.Immutable;
+using System.Numerics;
 using System.Text;
 using System.Text.RegularExpressions;
 using Datapack.Net.Data;
@@ -11,7 +12,7 @@ using Geode.Values;
 
 namespace Geode
 {
-    public abstract class TypeSpecifier : ICloneable
+    public abstract class TypeSpecifier : ICloneable, IEqualityOperators<TypeSpecifier, TypeSpecifier, bool>, IEquatable<TypeSpecifier>
     {
         public abstract LiteralValue DefaultValue { get; }
         public abstract NamespacedID ID { get; }
@@ -32,6 +33,20 @@ namespace Geode
         public virtual TypeSpecifier AssignmentOverloadType => this;
         public abstract object Clone();
 
+        public static bool operator ==(TypeSpecifier? a, TypeSpecifier? b) => a?.Equals(b) ?? b is null;
+        public static bool operator !=(TypeSpecifier? a, TypeSpecifier? b) => !(a?.Equals(b) ?? b is null);
+
+        public bool Equals(TypeSpecifier? other)
+        {
+            if (other is null) return false;
+
+            var a = GetEquatableType();
+            var b = other.GetEquatableType();
+            if (a.GetType() != b.GetType()) return false; // Handle inheritance
+
+            return a.EqualsImpl(b);
+        }
+
         public TypeSpecifier? HasProperty(string name, bool allowDefault = false)
         {
             if (Properties.TryGetValue(name, out var type)) return type;
@@ -44,12 +59,7 @@ namespace Geode
         public override bool Equals(object? obj)
         {
             if (obj is not TypeSpecifier other) return false;
-
-            var a = GetEquatableType();
-            var b = other.GetEquatableType();
-            if (a.GetType() != b.GetType()) return false; // Handle inheritance
-
-            return a.EqualsImpl(b);
+            return Equals(other);
         }
 
         public virtual bool Implements(TypeSpecifier other)
@@ -113,9 +123,6 @@ namespace Geode
         public abstract override string ToString();
         protected abstract bool EqualsImpl(TypeSpecifier obj);
         public virtual TypeSpecifier GetEquatableType() => this;
-
-        public static bool operator ==(TypeSpecifier a, TypeSpecifier b) => a.Equals(b);
-        public static bool operator !=(TypeSpecifier a, TypeSpecifier b) => !a.Equals(b);
     }
 
     public partial class TypeArray(IEnumerable<TypeSpecifier> types)

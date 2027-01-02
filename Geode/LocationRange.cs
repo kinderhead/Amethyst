@@ -1,4 +1,5 @@
 ﻿using System.Text.RegularExpressions;
+using Datapack.Net.Utils;
 
 namespace Geode
 {
@@ -57,5 +58,10 @@ namespace Geode
     public interface ILocatable
     {
         LocationRange Location { get; }
+    }
+
+    public interface ILocatableValue : IValue, ILocatable
+    {
+        NamespacedID ID { get; }
     }
 }

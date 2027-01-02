@@ -34,6 +34,7 @@ namespace Amethyst.LSP
                 tcpServer.Bind(endPoint);
                 tcpServer.Listen(1);
 
+                Console.Error.WriteLine("Waiting for connection");
                 var languageClientSocket = await tcpServer.AcceptAsync(cancellationToken);
                 var networkStream = new NetworkStream(languageClientSocket);
                 input = networkStream;
@@ -49,6 +50,7 @@ namespace Amethyst.LSP
             LS.AddHandler(new TextDocumentHandler(this));
             LS.AddHandler(new CompletionHandler(this));
             LS.AddHandler(new HoverHandler(this));
+            LS.AddHandler(new DefinitionHandler(this));
 
             LS.OnInitialize((initParams, info) =>
             {
@@ -65,7 +67,7 @@ namespace Amethyst.LSP
             LS.OnInitialized(async _ =>
             {
                 await InitializeShards();
-                Console.Error.WriteLine($"Initialized into {Root}");
+                Console.Error.WriteLine($"Initialized into {Root.FileSystemPath}");
             });
 
             await LS.Run();

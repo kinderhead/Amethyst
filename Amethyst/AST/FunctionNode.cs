@@ -19,7 +19,7 @@ namespace Amethyst.AST
         AbstractTypeSpecifier ret,
         NamespacedID id,
         List<AbstractParameter> parameters,
-        BlockNode? body) : Node(loc), IRootChild
+        BlockNode? body) : RootChild(loc)
     {
         public readonly BlockNode? Body = body;
         public readonly FunctionModifiers Modifiers = modifiers;
@@ -29,25 +29,25 @@ namespace Amethyst.AST
         public readonly List<NamespacedID> Tags = tags;
 
         private FunctionType? funcType;
+
+        private IGenericSymbol? symbol;
         public NamespacedID ID { get; protected set; } = id;
 
         public bool ShouldCompile => Body is not null;
 
-        public NamespacedID? Provides => null;
-        public bool Export { get; set; } = true;
+        public override NamespacedID? Provides => null;
+        public override IGenericSymbol? Symbol => symbol;
 
-        public IGenericSymbol? Symbol { get; private set; }
-
-        public IEnumerable<NamespacedID> GetTypeDependencies(Compiler ctx) =>
+        public override IEnumerable<NamespacedID> GetTypeDependencies(Compiler ctx) =>
             ReturnType.SoftResolve(ctx, ID.ContainingFolder).Concat(Parameters.SelectMany(i => i.Type.SoftResolve(ctx, ID.ContainingFolder)));
 
-        public virtual void Process(Compiler ctx, RootNode root) => ProcessAndGetFunc(ctx, root);
+        public override void Process(Compiler ctx, RootNode root) => ProcessAndGetFunc(ctx, root);
 
-        public void SecondPass(Compiler ctx, RootNode root)
+        public override void SecondPass(Compiler ctx, RootNode root)
         {
         }
 
-        public virtual void GenDeclaration(StringBuilder builder, Compiler ctx)
+        public override void GenDeclaration(StringBuilder builder, Compiler ctx)
         {
             builder.AppendLine($"{GetFunctionType(ctx).ToString(OriginalID.ToString(), true)};");
         }
@@ -65,8 +65,8 @@ namespace Amethyst.AST
             if (ctx.IR.GetGlobal(ID) is OverloadedFunctionValue overload) overload.Add(func);
             else
             {
-                Symbol = new GlobalSymbol(ID, Location, new OverloadedFunctionValue(ID).Add(func), false);
-                ctx.IR.AddSymbol((GlobalSymbol)Symbol);
+                symbol = new GlobalSymbol(ID, Location, new OverloadedFunctionValue(ID).Add(func), false);
+                ctx.IR.AddSymbol((GlobalSymbol)symbol);
             }
 
             ctx.IR.AddSymbol(new(realID, Location, func, true));

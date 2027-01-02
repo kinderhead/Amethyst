@@ -21,7 +21,7 @@ namespace Amethyst.LSP.Handlers
                     loc = loc with { Column = Math.Clamp(loc.Column - 1, 0, int.MaxValue) };
 
                     var currentNode = compiler.GetNodeAtLocation(loc);
-                    await Console.Error.WriteLineAsync(currentNode?.GetType().Name);
+                    // await Console.Error.WriteLineAsync(currentNode?.GetType().Name);
 
                     // TODO: Probably make this some sort of generic thing
                     if (currentNode is PropertyExpression prop) return new(prop.GetCompletions());

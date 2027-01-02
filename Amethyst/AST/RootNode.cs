@@ -11,7 +11,7 @@ namespace Amethyst.AST
     {
         public readonly Compiler Ctx = ctx;
         public readonly List<FunctionNode> Functions = [];
-        public readonly List<IRootChild> RootChildren = [];
+        public readonly List<RootChild> RootChildren = [];
 
         public List<(string Name, int StartLine)> Usings { get; } = [("minecraft:", 0), ("builtin:", 0)];
 
@@ -66,17 +66,20 @@ namespace Amethyst.AST
         }
     }
 
-    public interface IRootChild
+    public abstract class RootChild(LocationRange loc) : Node(loc)
     {
-        LocationRange Location { get; }
-        NamespacedID? Provides { get; }
-        bool Export { get; set; }
+        public bool Export = true;
+        public abstract NamespacedID? Provides { get; }
 
-        IGenericSymbol? Symbol { get; }
+        public abstract IGenericSymbol? Symbol { get; }
 
-        IEnumerable<NamespacedID> GetTypeDependencies(Compiler ctx);
-        void Process(Compiler ctx, RootNode root);
-        void SecondPass(Compiler ctx, RootNode root);
-        void GenDeclaration(StringBuilder builder, Compiler ctx);
+        public abstract IEnumerable<NamespacedID> GetTypeDependencies(Compiler ctx);
+        public abstract void Process(Compiler ctx, RootNode root);
+
+        public virtual void SecondPass(Compiler ctx, RootNode root)
+        {
+        }
+
+        public abstract void GenDeclaration(StringBuilder builder, Compiler ctx);
     }
 }
